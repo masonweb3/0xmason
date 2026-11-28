@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getCategory, getResource, getResources, resourceHref } from '@/lib/resources';
+import { getCategories, getCategory, getResource, getResources, resourceHref } from '@/lib/resources';
+import { selectRelatedArticles } from '@/lib/related-articles';
 import { ArticleView } from '@/components/article-view';
 import { pageMetadata } from '@/lib/site';
 
 type PageParams = { category: string; article: string };
 
-// Article slugs are unique, so an article moved to another category keeps its old address through a 301.
+// Keep article rendering dynamic so category-move 308 redirects emit a single Location header and
+// timed affiliate links expire on the clock; Vercel Edge caches public responses via Vercel-CDN-Cache-Control.
+export const dynamic = 'force-dynamic';
+
+// Article slugs are unique, so an article moved to another category keeps its old address through a 308.
 async function findArticle(category: string, slug: string) {
   const article = await getResource(category, slug);
   if (article) return article;
@@ -23,8 +28,10 @@ export async function generateMetadata({ params }: { params: Promise<PageParams>
 export default async function ArticlePage({ params }: { params: Promise<PageParams> }) {
   const { category: categorySlug, article: articleSlug } = await params;
   const article = await findArticle(categorySlug, articleSlug);
-  const category = await getCategory(article.category);
+  const [category, categories, allResources] = await Promise.all([getCategory(article.category), getCategories(), getResources()]);
   if (!category) notFound();
-  const related = (await getResources()).filter((item) => item.category === category.slug && item.slug !== article.slug).slice(0, 3);
-  return <ArticleView article={article} category={category} related={related} />;
+  const related = selectRelatedArticles(article, allResources, 6);
+  const categoryTitles = Object.fromEntries(categories.map((item) => [item.slug, item.title]));
+  const canonicalPathsBySlug = Object.fromEntries(allResources.map((item) => [item.slug, resourceHref(item)]));
+  return <ArticleView article={article} category={category} related={related} categoryTitles={categoryTitles} canonicalPathsBySlug={canonicalPathsBySlug} />;
 }

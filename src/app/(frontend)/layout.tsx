@@ -8,8 +8,6 @@ import { site } from "@/lib/site";
 import { assetUrl } from '@/lib/cdn';
 import "./globals.css";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: "%s · Mason" },

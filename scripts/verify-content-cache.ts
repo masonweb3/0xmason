@@ -117,5 +117,6 @@ try {
   await payload.destroy();
   // Local tag invalidations are in memory; keep fixture cache files out of the next test server.
   await rm('.next/cache/fetch-cache', { recursive: true, force: true });
+  await rm('.next/server/route-cache', { recursive: true, force: true });
 }
 process.exit(0);

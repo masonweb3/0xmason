@@ -9,7 +9,7 @@ export function BrandIcon({ name, size, alt = '' }: { name: string; size: number
   return <Image className="brand-icon" src={brandIcon(name)} alt={alt} width={size} height={size} sizes={`${size}px`} />;
 }
 
-export function OfferCard({ offer }: { offer: Offer }) {
+export function OfferCard({ offer, href }: { offer: Offer; href?: string }) {
   return (
     <article className="offer-card">
       <div className="offer-render">
@@ -27,7 +27,7 @@ export function OfferCard({ offer }: { offer: Offer }) {
       <p className="offer-perk">{offer.perk}</p>
       <div className="offer-actions">
         <CopyCode code={offer.code} label={`${offer.name} 邀请码`} />
-        <Link className="round-button" href={resourceHref({ category: 'global-accounts', slug: offer.slug })} aria-label={`看 ${offer.name} 教程`}><ArrowRight size={16} weight="bold" aria-hidden="true" /></Link>
+        <Link className="round-button" href={href || resourceHref({ category: 'u-cards', slug: offer.slug })} aria-label={`看 ${offer.name} 教程`}><ArrowRight size={16} weight="bold" aria-hidden="true" /></Link>
       </div>
     </article>
   );

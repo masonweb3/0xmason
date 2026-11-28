@@ -5,8 +5,15 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { getCategories, categoryCount, getCategory, getCategoryResources, resourceHref } from "@/lib/resources";
 import { CDNImage } from "@/components/cdn-image";
 import { CategoryArtwork } from "@/components/category-artwork";
-import { breadcrumbs, pageMetadata } from "@/lib/site";
+import { breadcrumbs, collectionPageSchema, pageMetadata } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
+
+export const revalidate = 300;
+
+// Returning an empty list registers on-demand ISR without querying Postgres during `next build`.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
   const { category } = await params;
@@ -23,6 +30,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   return (
     <main id="main-content" className="container directory-page">
       <StructuredData value={breadcrumbs([{ name: "首页", path: "/" }, { name: "精选资源", path: "/resources" }, { name: category.title, path: `/resources/${category.slug}` }])} />
+      <StructuredData value={collectionPageSchema({
+        name: category.title,
+        description: category.description,
+        path: `/resources/${category.slug}`,
+        items: articles.map((article) => ({ name: article.title, path: resourceHref(article) })),
+      })} />
       <nav className="breadcrumb" aria-label="面包屑"><Link href="/resources">精选资源</Link><span aria-hidden="true">/</span><span>{category.title}</span></nav>
       <header className="directory-header">
         <div className="page-intro">

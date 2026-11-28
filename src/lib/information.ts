@@ -1,12 +1,22 @@
 export const informationPages = {
   about: {
     title: '关于 Mason',
-    description: '了解 Mason、0xmason.com 的内容方向、实践记录与推荐链接披露方式',
-    body: `我是 Mason，前产品经理，现在全职开发 AI 产品。我把账户与支付、eSIM 和订阅服务的操作记录整理在这里，也分享自己做的工具。
+    description: '了解 Mason、0xmason.com 的内容方向、实测方法与推荐链接披露方式',
+    body: `我是 Mason，前产品经理，现在全职开发 AI 产品。我把跨境银行账户、U 卡、港美股券商、海外 eSIM、AI 测评和网络工具的实操记录整理在这里，也分享自己做的独立工具。
 
 ## 这里记录什么
 
-[精选资源](/resources)中，账户与支付记录开户、充值、付款和账单；eSIM 保号记录选购、安装与号码维护。[CheckIP](https://checkip.0xmason.com/)提供 IP 查询和网络诊断。
+[精选资源](/resources)按主题专题整理实测内容：
+
+- [海外银行开户](/resources/banks)：香港汇丰、恒生、众安、澳门蚂蚁与英国 Lloyds 开户、账单导出和风控解锁。
+- [U 卡与支付](/resources/u-cards)：Gate、MEXC、Bybit EU 等虚拟卡开卡实测、AI 订阅实扣账单与海外服务付款。
+- [港美股券商](/resources/brokers)：嘉信国际、IBKR、复星证券、BIT 与 BiyaPay 开户及零手续费入金对比。
+- [全球账户与出入金](/resources/global-accounts)：英国 iFAST、Starryblu、dtcpay、Neverless、Kraken、FSM HK 收款与合规出入金路线。
+- [税务与海外资料](/resources/tax-docs)：CRS 报送规则、境外所得税梳理与免费获取海外地址证明。
+- [eSIM 保号](/resources/esim)：美国、英国、香港、菲律宾手机号的选购、写卡、漫游激活与低成本保号记录。
+- [AI 测评](/resources/ai-reviews)与[网络工具](/resources/network)：主流大模型同题实测、代理 App、家庭旁路由网关与住宅 IP 配置。
+
+站外配套工具 [CheckIP](https://checkip.0xmason.com/) 提供公网 IP 查询与网络环境诊断。
 
 文章中的金额、耗时和截图对应文中记录时的情况，服务价格、活动和界面会变化。请结合文章的记录与更新日期阅读，交易前再看服务商的当前页面。
 
