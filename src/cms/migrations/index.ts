@@ -6,6 +6,7 @@ import * as migration_20260925_120000_ai_reviews_category from './20260925_12000
 import * as migration_20260925_141228_brands from './20260925_141228_brands';
 import * as migration_20261001_190448_reset_password_requested_at from './20261001_190448_reset_password_requested_at';
 import * as migration_20261003_145001_network_category from './20261003_145001_network_category';
+import * as migration_20261129_023500_split_vertical_categories from './20261129_023500_split_vertical_categories';
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20261003_145001_network_category.up,
     down: migration_20261003_145001_network_category.down,
     name: '20261003_145001_network_category'
+  },
+  {
+    up: migration_20261129_023500_split_vertical_categories.up,
+    down: migration_20261129_023500_split_vertical_categories.down,
+    name: '20261129_023500_split_vertical_categories',
   },
 ];

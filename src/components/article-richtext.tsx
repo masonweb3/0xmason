@@ -20,9 +20,7 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     const image = mediaImage(media);
     if (!image) return null;
     return <figure className={`article-figure${image.height > image.width ? ' article-figure-portrait' : ''}`}>
-      <a href={image.src} target="_blank" rel="noopener noreferrer" aria-label={`查看原图：${image.alt}`}>
-        <Image src={image.src} sources={image.sources} width={image.width} height={image.height} alt={image.alt} sizes={image.height > image.width ? '(max-width: 767px) 90vw, 440px' : '(max-width: 767px) 90vw, 680px'} />
-      </a>
+      <Image src={image.src} sources={image.sources} width={image.width} height={image.height} alt={image.alt} sizes={image.height > image.width ? '(max-width: 767px) 90vw, 440px' : '(max-width: 767px) 90vw, 680px'} />
       <figcaption>{media.caption || image.alt}</figcaption>
     </figure>;
   },

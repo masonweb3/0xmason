@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { cms, getCategory, getPreviewResource } from '@/lib/resources';
 import { ArticleView } from '@/components/article-view';
 
+export const dynamic = 'force-dynamic';
 export const metadata = { title: '文章预览', robots: { index: false, follow: false } };
 export default async function Preview({ params }: { params: Promise<{ id: string }> }) {
   const payload = await cms();

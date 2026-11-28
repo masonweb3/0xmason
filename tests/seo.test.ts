@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { matchesGlob } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { indexNowKey, isIndexingEnabled, pageMetadata, site, submitToIndexNow } from '../src/lib/site';
+import { collectionPageSchema, indexNowKey, isIndexingEnabled, pageMetadata, site, submitToIndexNow } from '../src/lib/site';
 import { StructuredData } from '../src/components/structured-data';
 
 test('Vercel excludes preview branches containing slashes while keeping main enabled', () => {
@@ -82,4 +82,40 @@ test('Payload client hints stay on the admin so public pages are not fetched twi
   const rules = await config.headers!();
   const hinted = rules.filter((rule) => rule.headers.some(({ key }) => key === 'Critical-CH'));
   assert.deepEqual(hinted.map((rule) => rule.source), ['/admin/:path*']);
+});
+
+test('author metadata aligns with /about and collection schema lists canonical item URLs', () => {
+  const meta = pageMetadata({ title: 'Example', description: 'Desc', path: '/resources/esim/saily', article: { updatedAt: '2026-11-29T00:00:00.000Z' } });
+  assert.deepEqual(meta.authors, [{ name: site.name, url: `${site.url}/about` }]);
+  assert.deepEqual((meta.openGraph as { authors?: string[] }).authors, [`${site.url}/about`]);
+  const schema = collectionPageSchema({
+    name: 'eSIM 保号',
+    description: '海外号码与保号记录',
+    path: '/resources/esim',
+    items: [{ name: 'Saily', path: '/resources/esim/saily' }],
+  });
+  assert.equal(schema['@type'], 'CollectionPage');
+  assert.equal(schema.mainEntity.numberOfItems, 1);
+  assert.equal(schema.mainEntity.itemListElement[0].url, `${site.url}/resources/esim/saily`);
+});
+
+test('edge cache headers apply to static-path DB routes only in indexed production', async () => {
+  const env = { VERCEL_ENV: process.env.VERCEL_ENV, SITE_INDEXING_ENABLED: process.env.SITE_INDEXING_ENABLED };
+  const { default: config } = await import('../next.config');
+  try {
+    process.env.VERCEL_ENV = 'preview';
+    process.env.SITE_INDEXING_ENABLED = 'false';
+    const previewRules = await config.headers!();
+    assert.equal(previewRules.some((rule) => rule.headers.some(({ key }) => key === 'Vercel-CDN-Cache-Control')), false);
+
+    process.env.VERCEL_ENV = 'production';
+    process.env.SITE_INDEXING_ENABLED = 'true';
+    const prodRules = await config.headers!();
+    const cachedSources = prodRules
+      .filter((rule) => rule.headers.some(({ key }) => key === 'Vercel-CDN-Cache-Control'))
+      .map((rule) => rule.source);
+    assert.deepEqual(cachedSources, ['/', '/resources', '/resources/:category/:article', '/sitemap.xml']);
+  } finally {
+    for (const [key, value] of Object.entries(env)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
+  }
 });

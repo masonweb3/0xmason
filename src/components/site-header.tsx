@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, XLogo } from "@phosphor-icons/react/dist/ssr";
+import { headerCategories } from "@/lib/site";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
@@ -10,6 +11,11 @@ export function SiteHeader() {
           Mason<span className="brand-dot">.</span>
         </Link>
         <nav aria-label="主导航" className="main-nav">
+          <div className="nav-categories">
+            {headerCategories.map((category) => (
+              <Link className="nav-pill" href={`/resources/${category.slug}`} key={category.slug}>{category.title}</Link>
+            ))}
+          </div>
           <Link className="nav-pill" href="/resources">精选资源</Link>
           <a
             href="https://x.com/mason0x_"

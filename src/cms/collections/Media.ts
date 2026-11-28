@@ -5,6 +5,7 @@ import { isAdmin } from '../access';
 import { MEDIA_PREFIX, mediaUrl } from '../../lib/cdn';
 import { compressImage, IMAGE_INPUT_OPTIONS, IMAGE_MAX_WIDTH, IMAGE_POLICY_VERSION, IMAGE_SIZES, WEBP_OPTIONS } from '../image-processing';
 import { refreshPublicContent } from '../content-cache';
+import { setImmutableMediaCacheControl } from '../r2';
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -29,7 +30,12 @@ export const Media: CollectionConfig = {
     })),
   },
   hooks: {
-    afterChange: [refreshPublicContent],
+    afterChange: [refreshPublicContent, async ({ doc, operation }) => {
+      if (operation !== 'create' && operation !== 'update') return;
+      const prefix = typeof doc.prefix === 'string' && doc.prefix ? doc.prefix : MEDIA_PREFIX;
+      const filenames = [doc.filename, ...Object.values((doc.sizes || {}) as Record<string, { filename?: string }>).map((size) => size?.filename)].filter((name): name is string => Boolean(name));
+      await setImmutableMediaCacheControl(filenames.map((name) => `${prefix}/${name}`));
+    }],
     beforeOperation: [({ args, operation, req }) => {
       if ((operation === 'create' || operation === 'update') && req.file?.data) {
         const { name, ext } = parse(req.file.name);

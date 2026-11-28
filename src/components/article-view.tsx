@@ -13,7 +13,7 @@ import { absoluteUrl, author, breadcrumbs } from '@/lib/site';
 import { assetUrl } from '@/lib/cdn';
 import { offers } from '@/lib/offers';
 
-export function ArticleView({ article, category, related = [], preview = false }: { article: Resource; category: Category; related?: ResourceSummary[]; preview?: boolean }) {
+export function ArticleView({ article, category, related = [], categoryTitles, canonicalPathsBySlug, preview = false }: { article: Resource; category: Category; related?: ResourceSummary[]; categoryTitles?: Record<string, string>; canonicalPathsBySlug?: Record<string, string>; preview?: boolean }) {
   const directoryHref = `/resources/${category.slug}`;
   const content = parseArticleContent(article.bodyFormat === 'markdown' ? article.markdown : nodeText(article.body?.root || {}));
   const headings = article.bodyFormat === 'markdown' ? content.headings : richTextHeadings(article.body);
@@ -22,7 +22,7 @@ export function ArticleView({ article, category, related = [], preview = false }
   return <main id="main-content" className="article-page">
     {preview ? <aside className="container preview-banner">文章预览 · 仅管理员可见 <Link href={`/admin/collections/articles/${article.id}`}>返回编辑</Link></aside> : <>
       <StructuredData value={breadcrumbs([{ name: '首页', path: '/' }, { name: '精选资源', path: '/resources' }, { name: category.title, path: directoryHref }, { name: article.title, path: resourceHref(article) }])} />
-      <StructuredData value={{ '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${absoluteUrl(resourceHref(article))}#article`, headline: article.title, description: article.seoDescription, inLanguage: 'zh-CN', mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(resourceHref(article)) }, image: [...new Set([article.shareImage.src, ...(article.cover ? [article.cover.src] : [])])], dateModified: article.updatedAt, author, publisher: author, isAccessibleForFree: true, articleSection: category.title }} />
+      <StructuredData value={{ '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${absoluteUrl(resourceHref(article))}#article`, headline: article.title, description: article.seoDescription, inLanguage: 'zh-CN', mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(resourceHref(article)) }, image: [...new Set([article.shareImage.src, ...(article.cover ? [article.cover.src] : [])])], dateModified: article.updatedAt, wordCount: content.wordCount, timeRequired: `PT${content.readingMinutes}M`, author, publisher: author, isAccessibleForFree: true, articleSection: category.title }} />
     </>}
     <div className="container">
       <div className="article-columns">
@@ -44,7 +44,7 @@ export function ArticleView({ article, category, related = [], preview = false }
         {!!headings.length && <nav className="article-sidebar" aria-label="本篇文章目录"><p>目录</p><ArticleContents headings={headings} /><a className="toc-back" href="#main-content">回到顶部</a></nav>}
         <div className="article-reading">
           {!!headings.length && <details className="article-toc"><summary>文章目录<span>{headings.length} 个章节</span></summary><nav aria-label="本篇文章目录"><ArticleContents headings={headings} /></nav></details>}
-          <article className="article-body article-prose">{article.bodyFormat === 'markdown' ? <ArticleMarkdown content={content.body} images={article.images} affiliateUrls={article.affiliateLinks.map((link) => link.url)} /> : article.body ? <ArticleRichText body={article.body} /> : null}</article>
+          <article className="article-body article-prose">{article.bodyFormat === 'markdown' ? <ArticleMarkdown content={content.body} images={article.images} affiliateUrls={article.affiliateLinks.map((link) => link.url)} canonicalPathsBySlug={canonicalPathsBySlug} /> : article.body ? <ArticleRichText body={article.body} /> : null}</article>
         </div>
         {!!article.affiliateLinks.length && <aside className="article-offer" aria-label="推荐入口">
           {offer && <div className="article-offer-figure"><span>{offer.name}</span><strong>{offer.figure}</strong><span>{offer.figureNote}</span>{offer.promo && <span className="offer-promo">{offer.promo}</span>}</div>}
@@ -64,7 +64,7 @@ export function ArticleView({ article, category, related = [], preview = false }
         <h2 id="related-heading">相关文章</h2>
         <div className="post-grid">
           {related.map((post) => (
-            <PostCard post={post} category={category.title} key={post.slug} />
+            <PostCard post={post} category={categoryTitles?.[post.category] || category.title} key={post.slug} />
           ))}
         </div>
       </section>}

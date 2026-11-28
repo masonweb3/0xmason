@@ -32,6 +32,7 @@ export function parseArticleContent(original: string) {
   const headings = [...body.matchAll(/^## (.+)$/gm)].map((match) => ({ title: match[1], id: headingId(match[1]) }));
   const chineseCharacters = (body.match(/[\p{Script=Han}]/gu) ?? []).length;
   const words = (body.match(/[a-zA-Z0-9]+/g) ?? []).length;
+  const wordCount = chineseCharacters + words;
   const readingMinutes = Math.max(1, Math.ceil(chineseCharacters / 400 + words / 200));
-  return { body, headings, readingMinutes };
+  return { body, headings, readingMinutes, wordCount };
 }

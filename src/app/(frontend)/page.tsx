@@ -8,6 +8,7 @@ import { getCategories, getHeroBrands, getResources, resourceHref } from "@/lib/
 import { author, pageMetadata, site } from "@/lib/site";
 import { brandNames, esimGuides, esimWall, heroGroups, marquee, offers, saily } from "@/lib/offers";
 
+export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({ title: site.title, description: site.description, path: "/" });
 
 const REVIEW_SLUG = 'opus-5-5-vs-gpt-6-astra';
@@ -25,13 +26,20 @@ export default async function Home() {
   const fanCards = brands.filter((brand) => brand.card).slice(0, FAN_CARDS).reverse();
   const categoryTitle = new Map(categories.map((category) => [category.slug, category.title]));
   const review = resources.find((resource) => resource.slug === REVIEW_SLUG);
-  const latest = resources.filter((resource) => resource.slug !== REVIEW_SLUG).slice(0, 6);
-  const esimHref = (slug: string) => resourceHref({ category: 'esim', slug });
-  // The quick-reference data is hard-coded; only link to articles that are actually published.
-  const published = new Set(resources.map(resourceHref));
-  const liveOffers = offers.filter((offer) => published.has(resourceHref({ category: 'global-accounts', slug: offer.slug })));
-  const liveGuides = esimGuides.filter((guide) => published.has(esimHref(guide.slug)));
-  const sailyLive = published.has(esimHref(saily.slug));
+  const latest = resources.filter((resource) => resource.slug !== REVIEW_SLUG).slice(0, 9);
+  const liveCategories = categories.filter((category) => resources.some((resource) => resource.category === category.slug));
+  // The quick-reference data is hard-coded; resolve each live article's canonical URL by slug so category splits never create redirect links.
+  const bySlug = new Map(resources.map((resource) => [resource.slug, resource]));
+  const liveOffers = offers.flatMap((offer) => {
+    const matched = bySlug.get(offer.slug);
+    return matched ? [{ offer, href: resourceHref(matched) }] : [];
+  });
+  const liveGuides = esimGuides.flatMap((guide) => {
+    const matched = bySlug.get(guide.slug);
+    return matched ? [{ guide, href: resourceHref(matched) }] : [];
+  });
+  const sailyArticle = bySlug.get(saily.slug);
+  const sailyHref = sailyArticle ? resourceHref(sailyArticle) : undefined;
 
   return (
     <main id="main-content" className="homepage">
@@ -50,7 +58,7 @@ export default async function Home() {
             <h1 id="hero-title">U 卡、全球账户、eSIM 的开卡实测</h1>
             <p className="hero-lede">每张卡都自己开过、付过账单。</p>
             <div className="hero-actions">
-              <Link className="primary-button" href="/resources/global-accounts">看开卡实测<ArrowRight size={16} weight="bold" aria-hidden="true" /></Link>
+              <Link className="primary-button" href="/resources">看开卡实测<ArrowRight size={16} weight="bold" aria-hidden="true" /></Link>
               {!!liveOffers.length && <a className="secondary-button" href="#cards">卡片速查</a>}
             </div>
           </div>
@@ -92,14 +100,14 @@ export default async function Home() {
           <p>每张卡的返现和优势，点进去是完整的开卡教程。</p>
         </div>
         <div className="offer-grid">
-          {liveOffers.map((offer) => (
-            <OfferCard offer={offer} key={offer.slug} />
+          {liveOffers.map(({ offer, href }) => (
+            <OfferCard offer={offer} href={href} key={offer.slug} />
           ))}
         </div>
         <p className="disclosure">推广 · 通过邀请码开卡我可能获得奖励</p>
       </section>}
 
-      {(sailyLive || !!liveGuides.length) && <section className="container home-section" aria-labelledby="esim-heading">
+      {(sailyHref || !!liveGuides.length) && <section className="container home-section" aria-labelledby="esim-heading">
         <div className="section-head">
           <h2 id="esim-heading">eSIM 速查</h2>
           <p>海外号码的开通、写卡和保号。</p>
@@ -111,11 +119,11 @@ export default async function Home() {
             ))}
           </div>
           <div className="esim-list">
-            {sailyLive && <article className="esim-featured">
+            {sailyHref && <article className="esim-featured">
               <BrandIcon name="saily" size={28} />
               <div className="esim-featured-main">
                 <div>
-                  <h3><Link href={esimHref(saily.slug)}>{saily.title}</Link></h3>
+                  <h3><Link href={sailyHref}>{saily.title}</Link></h3>
                   <p>{saily.note}</p>
                 </div>
                 <p className="esim-price"><span>{saily.price}</span>{saily.priceNote}</p>
@@ -125,8 +133,8 @@ export default async function Home() {
                 <span className="disclosure">推广 · 用优惠码下单我可能获得奖励</span>
               </div>
             </article>}
-            {liveGuides.map((guide) => (
-              <Link className="esim-row" href={esimHref(guide.slug)} key={guide.slug}>
+            {liveGuides.map(({ guide, href }) => (
+              <Link className="esim-row" href={href} key={guide.slug}>
                 <span className="esim-row-copy">
                   <span className="esim-logos">{guide.brands.map((name) => <BrandIcon name={name} size={28} alt={brandNames[name]} key={name} />)}</span>
                   <span className="esim-row-title">{guide.title}</span>
@@ -144,6 +152,13 @@ export default async function Home() {
           <h2 id="latest-heading">最新文章</h2>
           <Link className="text-link" href="/resources">全部文章</Link>
         </div>
+        {!!liveCategories.length && <nav className="category-nav" aria-label="按主题浏览">
+          {liveCategories.map((category) => (
+            <Link href={`/resources/${category.slug}`} key={category.slug}>
+              {category.title}
+            </Link>
+          ))}
+        </nav>}
         <div className="post-grid">
           {latest.map((post) => (
             <PostCard post={post} category={categoryTitle.get(post.category)} key={post.slug} />

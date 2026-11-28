@@ -1,6 +1,25 @@
 import type { Metadata } from "next";
 import { assetUrl, assetMetadata } from './cdn';
 
+export const primaryCategories = [
+  { slug: "banks", title: "海外银行开户" },
+  { slug: "u-cards", title: "U 卡与支付" },
+  { slug: "brokers", title: "港美股券商" },
+  { slug: "global-accounts", title: "全球账户与出入金" },
+  { slug: "tax-docs", title: "税务与海外资料" },
+  { slug: "esim", title: "eSIM 保号" },
+  { slug: "ai-reviews", title: "AI 测评" },
+  { slug: "network", title: "网络工具" },
+] as const;
+
+export const headerCategories = [
+  { slug: "banks", title: "海外银行" },
+  { slug: "u-cards", title: "U 卡" },
+  { slug: "brokers", title: "港美股券商" },
+  { slug: "global-accounts", title: "全球账户" },
+  { slug: "esim", title: "eSIM" },
+] as const;
+
 export const site = {
   name: "Mason",
   url: "https://0xmason.com",
@@ -61,7 +80,7 @@ export function pageMetadata({ title, description, path, image = site.image, ind
     title: branded ? { absolute: title } : title,
     description,
     alternates: { canonical: absoluteUrl(path), types: { "application/rss+xml": absoluteUrl("/feed.xml") } },
-    authors: [{ name: site.name, url: site.url }],
+    authors: [{ name: site.name, url: absoluteUrl("/about") }],
     robots: {
       index,
       follow: index,
@@ -74,7 +93,7 @@ export function pageMetadata({ title, description, path, image = site.image, ind
       siteName: site.name,
       locale: "zh_CN",
       images,
-      ...(article ? { type: "article" as const, authors: [site.url], modifiedTime: article.updatedAt } : { type: "website" as const }),
+      ...(article ? { type: "article" as const, authors: [absoluteUrl("/about")], modifiedTime: article.updatedAt } : { type: "website" as const }),
     },
     twitter: { card: "summary_large_image", title: socialTitle, description, site: "@mason0x_", creator: "@mason0x_", images },
   };
@@ -87,5 +106,34 @@ export function breadcrumbs(items: { name: string; path: string }[]) {
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem", position: index + 1, name: item.name, item: absoluteUrl(item.path),
     })),
+  };
+}
+
+export function collectionPageSchema({ name, description, path, items }: {
+  name: string;
+  description: string;
+  path: string;
+  items: { name: string; path: string }[];
+}) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#collection`,
+    name,
+    description,
+    url,
+    inLanguage: "zh-CN",
+    isPartOf: { "@id": `${site.url}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        url: absoluteUrl(item.path),
+      })),
+    },
   };
 }

@@ -3,11 +3,13 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ArticleMarkdown } from '../src/components/article-markdown';
-import { internalArticleHref } from '../src/lib/article-links';
+import { externalLinkRel, internalArticleHref, isPlaceholderOrCredentialHref } from '../src/lib/article-links';
 
-test('site article links use the canonical host and keep their destination', () => {
+test('site article links use the canonical host, resolve moved categories and keep their destination', () => {
+  const canonicalMap = { 'gate-card': '/resources/u-cards/gate-card', xesim: '/resources/esim/xesim' };
   for (const origin of ['https://0xmason.com', 'http://0xmason.com', 'https://www.0xmason.com']) {
-    assert.equal(internalArticleHref(`${origin}/resources/esim/xesim?source=article#install`), '/resources/esim/xesim?source=article#install');
+    assert.equal(internalArticleHref(`${origin}/resources/esim/xesim?source=article#install`, canonicalMap), '/resources/esim/xesim?source=article#install');
+    assert.equal(internalArticleHref(`${origin}/resources/global-accounts/gate-card?ref=1#fees`, canonicalMap), '/resources/u-cards/gate-card?ref=1#fees');
   }
   assert.equal(internalArticleHref('/resources/esim/xesim'), '/resources/esim/xesim');
 });
@@ -18,15 +20,28 @@ test('external and unsafe URLs cannot become site links', () => {
   }
 });
 
-test('rendered article links distinguish editorial cross-links from paid referrals', () => {
+test('rendered article links distinguish editorial cross-links, referrals, chat invites and placeholders', () => {
   const html = renderToStaticMarkup(createElement(ArticleMarkdown, {
-    content: '[教程](https://0xmason.com/resources/esim/xesim) [推荐](https://shop.example/ref) [来源](https://source.example/)',
+    content: '[教程](https://0xmason.com/resources/esim/xesim) [推荐](https://shop.example/ref) [群组](https://t.me/example_group) [来源](https://source.example/) http://用户名:密码@地址:端口',
     images: {},
     affiliateUrls: ['https://shop.example/ref'],
   }));
   assert.match(html, /<a href="\/resources\/esim\/xesim">教程<\/a>/);
   assert.match(html, /href="https:\/\/shop\.example\/ref" target="_blank" rel="sponsored nofollow noopener noreferrer"/);
-  assert.match(html, /href="https:\/\/source\.example\/" target="_blank" rel="nofollow noopener noreferrer"/);
+  assert.match(html, /href="https:\/\/t\.me\/example_group" target="_blank" rel="nofollow noopener noreferrer"/);
+  assert.match(html, /href="https:\/\/source\.example\/" target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /<code>http:\/\/用户名:密码@地址:端口<\/code>/);
+  assert.doesNotMatch(html, /href="http:\/\/%E7%94%A8/);
+});
+
+test('placeholder/credential detection and external rel helpers protect editorial citations', () => {
+  assert.equal(isPlaceholderOrCredentialHref('http://user:pass@proxy.example:8080'), true);
+  assert.equal(isPlaceholderOrCredentialHref('http://%E7%94%A8%E6%88%B7%E5%90%8D:%E5%AF%86%E7%A0%81@%E5%9C%B0%E5%9D%80:%E7%AB%AF%E5%8F%A3'), true);
+  assert.equal(isPlaceholderOrCredentialHref('https://www.ifastgb.com/'), false);
+  assert.equal(externalLinkRel('https://www.ifastgb.com/', false), 'noopener noreferrer');
+  assert.equal(externalLinkRel('https://checkip.0xmason.com/', false), 'noopener noreferrer');
+  assert.equal(externalLinkRel('https://t.me/masonweb3_talk', false), 'nofollow noopener noreferrer');
+  assert.equal(externalLinkRel('https://www.ifastgb.com/ref', true), 'sponsored nofollow noopener noreferrer');
 });
 
 test('CDN mp4 embeds render as videos; other sources stay images', () => {

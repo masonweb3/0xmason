@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { primaryCategories } from '@/lib/site';
 
 export function SiteFooter() {
   return (
@@ -8,6 +9,12 @@ export function SiteFooter() {
           <Link href="/" className="wordmark" aria-label="Mason 首页">Mason<span className="brand-dot">.</span></Link>
           <p className="affiliate-disclosure">部分链接含 aff，我可能获得佣金</p>
         </div>
+        <nav aria-label="站点栏目" className="footer-links footer-categories">
+          <Link href="/resources">精选资源</Link>
+          {primaryCategories.map((category) => (
+            <Link href={`/resources/${category.slug}`} key={category.slug}>{category.title}</Link>
+          ))}
+        </nav>
         <div className="footer-meta">
           <div className="footer-links">
             <span>0xmason.com</span>
