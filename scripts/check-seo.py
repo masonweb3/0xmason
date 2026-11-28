@@ -96,11 +96,16 @@ def main():
     base = args.origin.rstrip("/")
     assert urlsplit(base).scheme in ("http", "https") and not urlsplit(base).username, "Use an HTTP(S) origin"
     canonical_base = "https://0xmason.com"
-    failures, checked, pages, assets = [], [], {}, set()
+    failures, warnings, checked, pages, assets = [], [], [], {}, set()
+    inbound_links = {}
 
     def require(condition, label):
         if not condition:
             failures.append(label)
+
+    def warn(condition, label):
+        if not condition:
+            warnings.append(label)
 
     def robots_noindex(headers):
         return "noindex" in headers.get("x-robots-tag", "").lower()
@@ -162,6 +167,13 @@ def main():
             elif not noindex:
                 indexable.add(canonical_base + path)
                 require(not robots_noindex(headers) and "noindex" not in page.one("googlebot"), f"{path}: conflicting index directives")
+                cache_control = headers.get("cache-control", "").lower()
+                cdn_cache = (headers.get("cdn-cache-control", "") + " " + headers.get("vercel-cdn-cache-control", "")).lower()
+                warn("no-store" not in cache_control or "s-maxage" in cdn_cache, f"{path}: public page disables edge caching ({cache_control})")
+            if page.titles:
+                warn(len(page.titles[0]) <= 36, f"{path}: long SEO title ({len(page.titles[0])} chars)")
+            if page.meta.get("description"):
+                warn(len(page.meta["description"][0]) <= 120, f"{path}: long meta description ({len(page.meta['description'][0])} chars)")
             for key in ("og:title", "og:description", "og:image", "twitter:title", "twitter:description", "twitter:image"):
                 page.one(key)
             require(page.one("twitter:card") == "summary_large_image", f"{path}: social card")
@@ -181,6 +193,8 @@ def main():
             if target.startswith(("/admin", "/api", "/preview", "/_next")) or "." in target.rsplit("/", 1)[-1]:
                 continue
             require("nofollow" not in link.get("rel", "").split(), f"{path}: public internal link marked nofollow: {target}")
+            if target != path:
+                inbound_links.setdefault(target, set()).add(path)
             queue.append(target)
         schemas = {schema.get("@type"): schema for schema in page.schemas}
         if path == "/":
@@ -224,6 +238,10 @@ def main():
     for url in assets:
         require(urlsplit(url).netloc == "cdn.0xmason.com" and urlsplit(url).scheme == "https", "Image outside HTTPS CDN")
         require(urlsplit(url).path.endswith((".webp", ".ico", ".png")), "Unexpected image format")
+    for path in pages:
+        if path.count("/") == 3 and path.startswith("/resources/"):
+            in_deg = len(inbound_links.get(path, set()))
+            warn(in_deg >= 2, f"{path}: low internal in-degree ({in_deg})")
     if not args.noindex:
         def asset_status(url):
             status, headers, _ = read(url, "HEAD")
@@ -232,7 +250,9 @@ def main():
             for url, status, headers in pool.map(asset_status, sorted(assets)):
                 require(status == 200 and headers.get("content-type", "").startswith("image/"), f"Unavailable image: {url}")
                 require(not robots_noindex(headers), f"Image blocks indexing: {url}")
-        for source, target in (("/resources/ai-subscriptions", "/resources/global-accounts"), ("/resources/ai-subscriptions/bybit-eu", "/resources/global-accounts/bybit-eu")):
+                if "/media/" in urlsplit(url).path:
+                    warn("max-age=" in headers.get("cache-control", "").lower(), f"Media image missing Cache-Control: {url}")
+        for source, target in (("/resources/ai-subscriptions", "/resources/u-cards"), ("/resources/ai-subscriptions/bybit-eu", "/resources/u-cards/bybit-eu")):
             status, headers, _ = read(base + source)
             require(status in (301, 308) and urljoin(base, headers.get("location", "")) == base + target, f"Permanent legacy redirect: {source}")
         for origin in ("http://0xmason.com", "http://www.0xmason.com", "https://www.0xmason.com"):
@@ -245,15 +265,17 @@ def main():
                 status, headers, _ = read(target + suffix)
                 require(status in (301, 308) and headers.get("location") == canonical_base + suffix, f"HTTPS www redirect reaches canonical host: {origin}")
 
-    report = {"checkedAt": datetime.now(timezone.utc).isoformat(), "origin": base, "mode": "noindex" if args.noindex else "production", "pages": checked, "sitemapURLs": len(sitemap), "images": len(assets), "failures": failures}
+    report = {"checkedAt": datetime.now(timezone.utc).isoformat(), "origin": base, "mode": "noindex" if args.noindex else "production", "pages": checked, "sitemapURLs": len(sitemap), "images": len(assets), "warnings": warnings, "failures": failures}
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     for item in checked:
         print(f"CHECK {item['path']}")
+    for warning in warnings:
+        print(f"WARN {warning}", file=sys.stderr)
     for failure in failures:
         print(f"FAIL {failure}", file=sys.stderr)
-    print(f"SEO: {len(pages)} pages, {len(sitemap)} sitemap URLs, {len(assets)} images, {len(failures)} failures")
+    print(f"SEO: {len(pages)} pages, {len(sitemap)} sitemap URLs, {len(assets)} images, {len(warnings)} warnings, {len(failures)} failures")
     return bool(failures)
 
 

@@ -14,7 +14,7 @@ export const offers: Offer[] = [
   { slug: 'starryblu', name: 'Starryblu', brand: 'app-starryblu', card: 'starryblu', cardAlt: 'Starryblu Saturn 万事达卡', requirement: '护照 + 86 手机号',
     figure: '随机立减', figureNote: '每月 $10 券起', perk: 'OCBC 同名账户，可提现回支付宝', code: 'MWZK02Z' },
   { slug: 'bybit-eu', name: 'Bybit EU 万事达卡', brand: 'app-bybit', card: 'bybit-eu', cardAlt: 'Bybit EU 万事达借记卡', requirement: '需要欧洲地址', warn: true,
-    figure: '1%', figureNote: '日常返现，不封顶', promo: '首月订阅 100% 返现，封顶 €50', perk: '持牌欧洲卡，0 月费、0 开卡费', code: '64M56KR' },
+    figure: '1%', figureNote: '日常返现，不封顶', perk: '持牌欧洲卡，0 月费、0 开卡费', code: '64M56KR' },
   { slug: 'gate-card', name: 'Gate U 卡', brand: 'app-gate', card: 'gate', cardAlt: 'Gate Visa Platinum 卡', requirement: '大陆身份证可开',
     figure: '1%', figureNote: '日常返现，月封顶 5U', perk: '美元账单按原价扣，无外汇费', code: 'VFYXVVSOAA' },
   { slug: 'mexc-card', name: 'MEXC 黑卡', brand: 'app-mexc', card: 'mexc', cardAlt: 'MEXC Visa Platinum 黑卡', requirement: '中国护照可开',

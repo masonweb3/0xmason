@@ -7,6 +7,7 @@ import { getCategories, getResources } from "@/lib/resources";
 import { offers } from "@/lib/offers";
 
 // Acceptance page for the design tokens and components. Not linked, not in the sitemap, never indexed.
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "设计规范验收", robots: { index: false, follow: false } };
 
 const colors = [

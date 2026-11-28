@@ -1,12 +1,13 @@
+import { createHash } from 'node:crypto';
 import { getCategories, getResources, resourceHref } from '@/lib/resources';
-import { absoluteUrl, site } from '@/lib/site';
+import { absoluteUrl, isIndexingEnabled, site } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
 const escapeXML = (value: string) => value.replace(/[<>&'"]/g, (char) => `&#${char.charCodeAt(0)};`);
 
 // Summaries only; pubDate is the real update time because the CMS has no reliable first-publish date.
-export async function GET() {
+export async function GET(request: Request) {
   const [categories, resources] = await Promise.all([getCategories(), getResources()]);
   const categoryTitle = new Map(categories.map((category) => [category.slug, category.title]));
   const items = resources.map((article) => {
@@ -14,5 +15,17 @@ export async function GET() {
     return `<item><title>${escapeXML(article.title)}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><description>${escapeXML(article.summary)}</description><category>${escapeXML(categoryTitle.get(article.category) || '')}</category><pubDate>${new Date(article.updatedAt).toUTCString()}</pubDate></item>`;
   }).join('');
   const feed = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${escapeXML(site.title)}</title><link>${site.url}</link><description>${escapeXML(site.description)}</description><language>zh-CN</language><atom:link href="${absoluteUrl('/feed.xml')}" rel="self" type="application/rss+xml"/>${items}</channel></rss>`;
-  return new Response(feed, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
+  const etag = `"${createHash('sha256').update(feed).digest('hex').slice(0, 16)}"`;
+  const lastModified = resources[0]?.updatedAt ? new Date(resources[0].updatedAt).toUTCString() : undefined;
+  const cacheControl = isIndexingEnabled() ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600' : 'no-store';
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/rss+xml; charset=utf-8',
+    'Cache-Control': cacheControl,
+    ETag: etag,
+    ...(lastModified ? { 'Last-Modified': lastModified } : {}),
+  };
+  if (request.headers.get('if-none-match') === etag) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(feed, { headers });
 }
