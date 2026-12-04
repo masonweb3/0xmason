@@ -33,7 +33,7 @@ export const informationPages = {
   contact: {
     title: '联系 Mason',
     description: '通过 Mason 的公开账号反馈文章错误、网站问题、合作与隐私请求',
-    body: `文章更正、合作和隐私相关问题，可以通过 [𝕏：@mason0x_](https://x.com/mason0x_) 联系我。
+    body: `文章更正、合作和隐私相关问题，可以通过 [𝕏：@0xmason](https://x.com/0xmason) 联系我。
 
 ## 反馈文章或网站问题
 

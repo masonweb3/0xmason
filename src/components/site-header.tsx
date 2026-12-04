@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, XLogo } from "@phosphor-icons/react/dist/ssr";
-import { headerCategories } from "@/lib/site";
+import { headerCategories, site } from "@/lib/site";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
@@ -18,7 +18,7 @@ export function SiteHeader() {
           </div>
           <Link className="nav-pill" href="/resources">精选资源</Link>
           <a
-            href="https://x.com/mason0x_"
+            href={site.social}
             target="_blank"
             rel="noopener noreferrer"
             className="nav-pill social-link"

@@ -2,7 +2,7 @@ import { CDNImage as Image } from './cdn-image';
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from 'remark-gfm';
 import { headingId } from "@/lib/article-content";
-import { externalLinkRel, internalArticleHref, isPlaceholderOrCredentialHref } from '@/lib/article-links';
+import { canonicalExternalHref, externalLinkRel, internalArticleHref, isPlaceholderOrCredentialHref } from '@/lib/article-links';
 import { isCDNVideo } from '@/lib/cdn';
 import type { ArticleImage } from "@/lib/resources";
 
@@ -39,8 +39,10 @@ const components: Components = {
     const internal = !referral && internalArticleHref(href, canonicalPathsBySlug);
     if (internal) return <a href={href?.startsWith('#') ? href : internal}>{children}</a>;
     if (!referral && isPlaceholderOrCredentialHref(href)) return <code>{children}</code>;
-    const targetHref = referral || href;
-    return <><a href={targetHref} target="_blank" rel={externalLinkRel(targetHref, Boolean(referral))}>{annotation ? referral : children}</a>{annotation}</>;
+    const normalizedHref = referral ? undefined : canonicalExternalHref(href);
+    const targetHref = referral || normalizedHref || href;
+    const label = annotation ? referral : (normalizedHref && typeof children === 'string' && children === href ? normalizedHref : children);
+    return <><a href={targetHref} target="_blank" rel={externalLinkRel(targetHref, Boolean(referral))}>{label}</a>{annotation}</>;
   },
   code({ children }) {
     if (children === "bybit.eu") return <a href="https://www.bybit.eu/" target="_blank" rel="sponsored nofollow noopener noreferrer">bybit.eu</a>;

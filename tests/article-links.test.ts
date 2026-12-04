@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ArticleMarkdown } from '../src/components/article-markdown';
-import { externalLinkRel, internalArticleHref, isPlaceholderOrCredentialHref } from '../src/lib/article-links';
+import { canonicalExternalHref, externalLinkRel, internalArticleHref, isPlaceholderOrCredentialHref } from '../src/lib/article-links';
 
 test('site article links use the canonical host, resolve moved categories and keep their destination', () => {
   const canonicalMap = { 'gate-card': '/resources/u-cards/gate-card', xesim: '/resources/esim/xesim' };
@@ -51,4 +51,20 @@ test('CDN mp4 embeds render as videos; other sources stay images', () => {
   }));
   assert.match(html, /<video src="https:\/\/cdn\.0xmason\.com\/media\/video\/a\.mp4#t=0\.1" controls="" playsInline="" preload="metadata" aria-label="并排版"><\/video><figcaption>并排版<\/figcaption>/);
   assert.doesNotMatch(html, /other\.example[^"]*"[^>]*controls/);
+});
+
+test('legacy @mason0x_ X links canonicalize to @0xmason in href and autolink text', () => {
+  assert.equal(canonicalExternalHref('https://x.com/mason0x_'), 'https://x.com/0xmason');
+  assert.equal(canonicalExternalHref('https://x.com/mason0x_/status/2097707364333871440'), 'https://x.com/0xmason/status/2097707364333871440');
+  assert.equal(canonicalExternalHref('https://twitter.com/MASON0X_/status/123?s=20'), 'https://x.com/0xmason/status/123?s=20');
+  assert.equal(canonicalExternalHref('https://x.com/mason0x_other/status/123'), undefined);
+  assert.equal(canonicalExternalHref('https://x.com/0xmason/status/123'), undefined);
+
+  const html = renderToStaticMarkup(createElement(ArticleMarkdown, {
+    content: '[旧帖](https://x.com/mason0x_/status/111) https://x.com/mason0x_/status/222',
+    images: {},
+  }));
+  assert.match(html, /href="https:\/\/x\.com\/0xmason\/status\/111"[^>]*>旧帖<\/a>/);
+  assert.match(html, /href="https:\/\/x\.com\/0xmason\/status\/222"[^>]*>https:\/\/x\.com\/0xmason\/status\/222<\/a>/);
+  assert.doesNotMatch(html, /mason0x_/i);
 });

@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { matchesGlob } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { collectionPageSchema, indexNowKey, isIndexingEnabled, pageMetadata, site, submitToIndexNow } from '../src/lib/site';
+import { author, collectionPageSchema, indexNowKey, isIndexingEnabled, pageMetadata, site, submitToIndexNow } from '../src/lib/site';
+import { informationPages } from '../src/lib/information';
 import { StructuredData } from '../src/components/structured-data';
 
 test('Vercel excludes preview branches containing slashes while keeping main enabled', () => {
@@ -88,6 +89,12 @@ test('author metadata aligns with /about and collection schema lists canonical i
   const meta = pageMetadata({ title: 'Example', description: 'Desc', path: '/resources/esim/saily', article: { updatedAt: '2026-11-29T00:00:00.000Z' } });
   assert.deepEqual(meta.authors, [{ name: site.name, url: `${site.url}/about` }]);
   assert.deepEqual((meta.openGraph as { authors?: string[] }).authors, [`${site.url}/about`]);
+  assert.equal(site.social, 'https://x.com/0xmason');
+  assert.ok(author.sameAs.includes('https://x.com/0xmason'));
+  assert.equal((meta.twitter as { site?: string; creator?: string }).site, '@0xmason');
+  assert.equal((meta.twitter as { site?: string; creator?: string }).creator, '@0xmason');
+  assert.match(informationPages.contact.body, /https:\/\/x\.com\/0xmason/);
+  assert.doesNotMatch(informationPages.contact.body, /mason0x_/i);
   const schema = collectionPageSchema({
     name: 'eSIM 保号',
     description: '海外号码与保号记录',
