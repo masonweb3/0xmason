@@ -25,7 +25,7 @@ export const site = {
   url: "https://0xmason.com",
   title: "U 卡、全球账户、eSIM 开卡实测 · Mason",
   description: "Mason 亲自开卡、付过账单的实测记录：U 卡、香港和澳门银行开户、全球账户、海外 eSIM 保号，以及 ChatGPT、Claude 订阅的付款方式。",
-  social: "https://x.com/mason0x_",
+  social: "https://x.com/0xmason",
   image: assetUrl('images/social/mason.png'),
 };
 
@@ -95,7 +95,7 @@ export function pageMetadata({ title, description, path, image = site.image, ind
       images,
       ...(article ? { type: "article" as const, authors: [absoluteUrl("/about")], modifiedTime: article.updatedAt } : { type: "website" as const }),
     },
-    twitter: { card: "summary_large_image", title: socialTitle, description, site: "@mason0x_", creator: "@mason0x_", images },
+    twitter: { card: "summary_large_image", title: socialTitle, description, site: "@0xmason", creator: "@0xmason", images },
   };
 }
 

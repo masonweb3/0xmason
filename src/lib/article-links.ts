@@ -1,6 +1,22 @@
 import { site } from './site';
 
 const NOFOLLOW_HOSTS = new Set(['t.me', 'telegram.me']);
+const X_HOSTS = new Set(['x.com', 'twitter.com', 'mobile.x.com', 'mobile.twitter.com']);
+
+// Canonicalizes legacy @mason0x_ X URLs in older articles to @0xmason without churning CMS update timestamps.
+export function canonicalExternalHref(href: string | undefined) {
+  if (!href || !/^https?:\/\//i.test(href)) return undefined;
+  try {
+    const url = new URL(href);
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    if (!X_HOSTS.has(host)) return undefined;
+    if (!/^\/mason0x_(?:\/|$)/i.test(url.pathname)) return undefined;
+    const pathname = url.pathname.replace(/^\/mason0x_(?=\/|$)/i, '/0xmason');
+    return `https://x.com${pathname}${url.search}${url.hash}`;
+  } catch {
+    return undefined;
+  }
+}
 
 export function internalArticleHref(href: string | undefined, canonicalPathsBySlug?: Record<string, string>) {
   if (!href) return undefined;
