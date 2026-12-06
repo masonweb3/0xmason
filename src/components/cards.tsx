@@ -2,21 +2,39 @@ import Link from "next/link";
 import { ArrowRight, Warning } from "@phosphor-icons/react/dist/ssr";
 import { CDNImage as Image } from './cdn-image';
 import { CopyCode } from "./copy-code";
-import { resourceHref, type ResourceSummary } from "@/lib/resources";
+import { resourceHref, type ArticleImage, type ResourceSummary } from "@/lib/resources";
 import { brandIcon, cardImage, type Offer } from "@/lib/offers";
 
 export function BrandIcon({ name, size, alt = '' }: { name: string; size: number; alt?: string }) {
   return <Image className="brand-icon" src={brandIcon(name)} alt={alt} width={size} height={size} sizes={`${size}px`} />;
 }
 
-export function OfferCard({ offer, href }: { offer: Offer; href?: string }) {
+export function OfferCard({ offer, href, cover }: { offer: Offer; href?: string; cover?: ArticleImage }) {
+  const targetHref = href || resourceHref({ category: 'global-accounts', slug: offer.slug });
+  const hasCardRender = Boolean(offer.card);
+  const monogram = offer.monogram || offer.name.slice(0, 1);
+
   return (
-    <article className="offer-card">
-      <div className="offer-render">
-        <Image src={cardImage(offer.card)} alt={offer.cardAlt} width={856} height={540} sizes="(max-width: 1099px) 96px, 200px" />
+    <article className={hasCardRender ? "offer-card offer-card-render" : "offer-card"}>
+      {offer.card ? (
+        <div className="offer-render">
+          <Image src={cardImage(offer.card)} alt={offer.cardAlt || offer.name} width={856} height={540} sizes="(max-width: 1099px) 96px, 200px" />
+        </div>
+      ) : cover ? (
+        <Link className="offer-cover" href={targetHref} tabIndex={-1} aria-hidden="true">
+          <Image src={cover.src} sources={cover.sources} alt="" width={cover.width} height={cover.height} sizes="(max-width: 767px) 90vw, (max-width: 1099px) 44vw, 260px" />
+        </Link>
+      ) : null}
+      <div className="offer-meta">
+        <span className="verified-tag">{offer.verifiedAt} 核验</span>
+        {offer.statusBadge && (
+          <span className={offer.statusTone === 'warn' ? 'status-badge status-badge-warn' : 'status-badge'}>
+            {offer.statusBadge}
+          </span>
+        )}
       </div>
       <div className="offer-name">
-        <BrandIcon name={offer.brand} size={32} />
+        {offer.brand ? <BrandIcon name={offer.brand} size={32} /> : <span className="brand-monogram" aria-hidden="true">{monogram}</span>}
         <div>
           <h3>{offer.name}</h3>
           <span className="offer-requirement">{offer.warn && <Warning size={14} aria-hidden="true" />}{offer.requirement}</span>
@@ -25,9 +43,26 @@ export function OfferCard({ offer, href }: { offer: Offer; href?: string }) {
       <p className="offer-figure"><span>{offer.figure}</span>{offer.figureNote}</p>
       {offer.promo && <p className="offer-promo">{offer.promo}</p>}
       <p className="offer-perk">{offer.perk}</p>
+      {offer.statusNote && (
+        <p className="offer-status-note">
+          <Warning size={14} aria-hidden="true" />
+          <span>{offer.statusNote}</span>
+        </p>
+      )}
       <div className="offer-actions">
-        <CopyCode code={offer.code} label={`${offer.name} 邀请码`} />
-        <Link className="round-button" href={href || resourceHref({ category: 'u-cards', slug: offer.slug })} aria-label={`看 ${offer.name} 教程`}><ArrowRight size={16} weight="bold" aria-hidden="true" /></Link>
+        {offer.code ? (
+          <>
+            <CopyCode code={offer.code} label={`${offer.name} 邀请码`} />
+            <Link className="round-button" href={targetHref} aria-label={`看 ${offer.name} 教程`}>
+              <ArrowRight size={16} weight="bold" aria-hidden="true" />
+            </Link>
+          </>
+        ) : (
+          <Link className="offer-cta" href={targetHref}>
+            <span>看实测教程</span>
+            <ArrowRight size={15} weight="bold" aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </article>
   );

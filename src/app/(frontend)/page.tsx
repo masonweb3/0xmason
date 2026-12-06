@@ -32,8 +32,9 @@ export default async function Home() {
   const bySlug = new Map(resources.map((resource) => [resource.slug, resource]));
   const liveOffers = offers.flatMap((offer) => {
     const matched = bySlug.get(offer.slug);
-    return matched ? [{ offer, href: resourceHref(matched) }] : [];
+    return matched ? [{ offer, href: resourceHref(matched), cover: matched.cover }] : [];
   });
+  const hasOfferCodes = liveOffers.some(({ offer }) => Boolean(offer.code));
   const liveGuides = esimGuides.flatMap((guide) => {
     const matched = bySlug.get(guide.slug);
     return matched ? [{ guide, href: resourceHref(matched) }] : [];
@@ -59,7 +60,7 @@ export default async function Home() {
             <p className="hero-lede">每张卡都自己开过、付过账单。</p>
             <div className="hero-actions">
               <Link className="primary-button" href="/resources">看开卡实测<ArrowRight size={16} weight="bold" aria-hidden="true" /></Link>
-              {!!liveOffers.length && <a className="secondary-button" href="#cards">卡片速查</a>}
+              {!!liveOffers.length && <a className="secondary-button" href="#cards">核心账户速查</a>}
             </div>
           </div>
           <div className="hero-stage">
@@ -96,21 +97,23 @@ export default async function Home() {
 
       {!!liveOffers.length && <section className="container home-section" id="cards" aria-labelledby="cards-heading">
         <div className="section-head">
-          <h2 id="cards-heading">卡片速查</h2>
-          <p>每张卡的返现和优势，点进去是完整的开卡教程。</p>
+          <h2 id="cards-heading">核心账户与卡片速查</h2>
+          <p>主力全球账户与英国银行的开户门槛与要点，点进去是完整实测教程。</p>
         </div>
         <div className="offer-grid">
-          {liveOffers.map(({ offer, href }) => (
-            <OfferCard offer={offer} href={href} key={offer.slug} />
+          {liveOffers.map(({ offer, href, cover }) => (
+            <OfferCard offer={offer} href={href} cover={cover} key={offer.slug} />
           ))}
         </div>
-        <p className="disclosure">推广 · 通过邀请码开卡我可能获得奖励</p>
+        <p className="disclosure">
+          {hasOfferCodes ? '推广 · 通过邀请码开卡我可能获得奖励 · 门槛与规则以各机构官网为准' : '门槛与规则按 2026-12 实测核验，开户前请以各机构官网最新政策为准'}
+        </p>
       </section>}
 
       {(sailyHref || !!liveGuides.length) && <section className="container home-section" aria-labelledby="esim-heading">
         <div className="section-head">
           <h2 id="esim-heading">eSIM 速查</h2>
-          <p>海外号码的开通、写卡和保号。</p>
+          <p>海外号码的开通、写卡和保号成本实测。</p>
         </div>
         <div className="esim-grid">
           <div className="logo-wall" aria-hidden="true">
@@ -120,11 +123,15 @@ export default async function Home() {
           </div>
           <div className="esim-list">
             {sailyHref && <article className="esim-featured">
-              <BrandIcon name="saily" size={28} />
+              <div className="esim-featured-top">
+                <BrandIcon name="saily" size={28} />
+                <span className="verified-tag">{saily.verifiedAt} 核验</span>
+              </div>
               <div className="esim-featured-main">
                 <div>
                   <h3><Link href={sailyHref}>{saily.title}</Link></h3>
                   <p>{saily.note}</p>
+                  <p className="esim-keepalive">{saily.keepAlive}</p>
                 </div>
                 <p className="esim-price"><span>{saily.price}</span>{saily.priceNote}</p>
               </div>
@@ -136,9 +143,13 @@ export default async function Home() {
             {liveGuides.map(({ guide, href }) => (
               <Link className="esim-row" href={href} key={guide.slug}>
                 <span className="esim-row-copy">
-                  <span className="esim-logos">{guide.brands.map((name) => <BrandIcon name={name} size={28} alt={brandNames[name]} key={name} />)}</span>
+                  <span className="esim-row-top">
+                    <span className="esim-logos">{guide.brands.map((name) => <BrandIcon name={name} size={28} alt={brandNames[name]} key={name} />)}</span>
+                    <span className="verified-tag">{guide.verifiedAt} 核验</span>
+                  </span>
                   <span className="esim-row-title">{guide.title}</span>
                   <span className="esim-row-note">{guide.note}</span>
+                  <span className="esim-row-meta">{guide.keepAlive}</span>
                 </span>
                 <ArrowRight size={20} aria-hidden="true" />
               </Link>
