@@ -2,6 +2,44 @@ import { site } from './site';
 
 const NOFOLLOW_HOSTS = new Set(['t.me', 'telegram.me']);
 const X_HOSTS = new Set(['x.com', 'twitter.com', 'mobile.x.com', 'mobile.twitter.com']);
+const X_STATUS_PATH = /^\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d+)(\/(?:photo|video)\/\d+)?\/?$/i;
+
+export type XStatusLink = {
+  handle: string;
+  statusId: string;
+  href: string;
+  displayUrl: string;
+  isOwner: boolean;
+};
+
+// Parses standalone X/Twitter status URLs (including ?s=20, trailing slash, and legacy @mason0x_) into canonical card metadata.
+export function parseXStatusUrl(href: string | undefined): XStatusLink | undefined {
+  if (!href || !/^https?:\/\//i.test(href)) return undefined;
+  try {
+    const url = new URL(href);
+    if (url.username || url.password) return undefined;
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    if (!X_HOSTS.has(host)) return undefined;
+    const match = url.pathname.match(X_STATUS_PATH);
+    if (!match) return undefined;
+    const rawHandle = match[1];
+    if (rawHandle.toLowerCase() === 'i') return undefined;
+    const isOwner = /^0xmason$|^mason0x_$/i.test(rawHandle);
+    const handle = isOwner ? '0xmason' : rawHandle;
+    const statusId = match[2];
+    const mediaSuffix = match[3] ? match[3].toLowerCase() : '';
+    const canonicalBase = `x.com/${handle}/status/${statusId}`;
+    return {
+      handle,
+      statusId,
+      href: `https://${canonicalBase}${mediaSuffix}`,
+      displayUrl: canonicalBase,
+      isOwner,
+    };
+  } catch {
+    return undefined;
+  }
+}
 
 // Canonicalizes legacy @mason0x_ X URLs in older articles to @0xmason without churning CMS update timestamps.
 export function canonicalExternalHref(href: string | undefined) {
