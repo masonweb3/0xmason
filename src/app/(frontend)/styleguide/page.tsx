@@ -84,7 +84,7 @@ export default async function Styleguide() {
         <div className="article-prose sg-prose">
           <p>正文 17 / 1.8，行宽 680。<a href="#sg-prose">正文里的链接</a>，<code>inline code</code>。</p>
           <blockquote><p>提示框：要是天天拿它在超市刷微信支付宝买单，建议先别办。</p></blockquote>
-          <table><thead><tr><th>项目</th><th>数字</th></tr></thead><tbody><tr><td>原始金额</td><td>982.14 比索</td></tr><tr><td>进卡实扣</td><td>$15.79</td></tr></tbody></table>
+          <div className="article-table-wrap"><table><thead><tr><th>项目</th><th>数字</th></tr></thead><tbody><tr><td>原始金额</td><td>982.14 比索</td></tr><tr><td>进卡实扣</td><td>$15.79</td></tr></tbody></table></div>
         </div>
         <table className="review-table sg-review">
           <thead><tr><td /><th scope="col">Opus 5.5</th><th scope="col">GPT-6 Astra</th></tr></thead>
