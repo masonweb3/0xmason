@@ -47,7 +47,18 @@ export function ArticleView({ article, category, related = [], categoryTitles, c
           <article className="article-body article-prose">{article.bodyFormat === 'markdown' ? <ArticleMarkdown content={content.body} images={article.images} affiliateUrls={article.affiliateLinks.map((link) => link.url)} canonicalPathsBySlug={canonicalPathsBySlug} /> : article.body ? <ArticleRichText body={article.body} /> : null}</article>
         </div>
         {!!article.affiliateLinks.length && <aside className="article-offer" aria-label="推荐入口">
-          {offer && <div className="article-offer-figure"><span>{offer.name}</span><strong>{offer.figure}</strong><span>{offer.figureNote}</span>{offer.promo && <span className="offer-promo">{offer.promo}</span>}</div>}
+          {offer && (
+            <div className="article-offer-figure">
+              <div className="article-offer-head">
+                <span>{offer.name}</span>
+                <span className="verified-tag">{offer.verifiedAt} 核验</span>
+              </div>
+              <strong>{offer.figure}</strong>
+              <span>{offer.figureNote}</span>
+              {offer.promo && <span className="offer-promo">{offer.promo}</span>}
+              {offer.statusNote && <span className="article-offer-status">{offer.statusNote}</span>}
+            </div>
+          )}
           {article.affiliateLinks.map((link) => (
             <div className="article-offer-link" key={link.id}>
               {!offer && <strong>{link.name}</strong>}

@@ -324,22 +324,84 @@ img { max-width: 100%; }
 .section-head h2 { font-size: 28px; line-height: 1.4; font-weight: 600; }
 .section-head p { color: var(--fg-secondary); font-size: 15px; line-height: 1.7; }
 
-/* Home: 卡片速查 */
+/* Home: 核心账户与卡片速查 */
 .offer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .offer-card { display: flex; flex-direction: column; padding: 20px; border-radius: var(--radius-lg); background: var(--bg-subtle); }
 .offer-render { height: 148px; display: grid; place-items: center; }
 .offer-render img { display: block; width: 200px; height: auto; filter: drop-shadow(0 14px 14px var(--render-shadow)); }
-.offer-name { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.offer-cover { display: block; overflow: hidden; border-radius: var(--radius-md); background: var(--fill); }
+.offer-cover picture { display: block; }
+.offer-cover img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; transition: transform 250ms var(--ease-standard); }
+.offer-card:hover .offer-cover img { transform: scale(1.02); }
+.offer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.verified-tag, .status-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.verified-tag { background: var(--fill); color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.status-badge { background: var(--surface); color: var(--fg-secondary); box-shadow: 0 0 0 1px var(--border-subtle); }
+.status-badge-warn { background: var(--accent-subtle); color: var(--on-accent-subtle); box-shadow: none; }
+.brand-monogram {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 22.5%;
+  background: var(--surface);
+  color: var(--fg);
+  font: 600 13px/1 var(--font-mono);
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 1px var(--icon-ring);
+}
+.offer-name { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .offer-name > div { display: flex; flex-direction: column; min-width: 0; }
 .offer-name .brand-icon { width: 32px; height: 32px; }
 .offer-name h3 { font-size: 15px; line-height: 1.4; font-weight: 600; }
 .offer-requirement { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-tertiary); font-size: 13px; line-height: 1.4; }
-.offer-figure { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; color: var(--fg-secondary); font-size: 13px; line-height: 1.5; white-space: nowrap; }
-.offer-figure span { color: var(--fg); font-size: 28px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.offer-requirement svg { flex-shrink: 0; color: var(--danger-text); }
+.offer-figure { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; margin-top: 14px; color: var(--fg-secondary); font-size: 13px; line-height: 1.5; }
+.offer-figure span { color: var(--fg); font-size: 26px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
 .offer-promo { margin-top: 6px; font-size: 13px; line-height: 1.5; font-weight: 500; }
-.offer-perk { margin: 6px 0 16px; color: var(--fg-secondary); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
-.offer-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--fill-pressed); }
-.offer-card:hover .round-button { transform: translateX(2px); }
+.offer-perk { margin: 8px 0 14px; color: var(--fg-secondary); font-size: 13px; line-height: 1.55; text-wrap: pretty; }
+.offer-status-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 14px;
+  color: var(--danger-text);
+  font-size: 12px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.offer-status-note svg { flex-shrink: 0; margin-top: 2px; }
+.offer-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--fill-pressed); }
+.offer-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 150ms var(--ease-standard), transform 250ms var(--ease-standard);
+}
+.offer-cta:hover { background: var(--fill-hover); }
+.offer-cta:active { transform: scale(0.98); }
+.offer-cta svg { flex-shrink: 0; transition: transform 250ms var(--ease-standard); }
+.offer-card:hover .round-button, .offer-card:hover .offer-cta svg { transform: translateX(2px); }
 
 /* Home: eSIM 速查 */
 .esim-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; align-items: stretch; }
@@ -350,19 +412,23 @@ img { max-width: 100%; }
 .logo-wall .brand-icon { width: 88px; height: 88px; box-shadow: 0 0 0 1px var(--icon-ring), 0 20px 32px -16px var(--render-shadow); }
 .esim-list { display: flex; flex-direction: column; }
 .esim-featured { display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--border-subtle); }
+.esim-featured-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .esim-featured .brand-icon, .esim-logos .brand-icon { width: 28px; height: 28px; }
 .esim-featured-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; }
 .esim-featured h3 { font-size: 20px; line-height: 1.5; font-weight: 600; }
 .esim-featured h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .esim-featured-main > div p { color: var(--fg-secondary); font-size: 15px; line-height: 1.7; text-wrap: pretty; }
+.esim-featured-main > div .esim-keepalive { margin-top: 6px; color: var(--fg-tertiary); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .esim-price { display: flex; flex-direction: column; align-items: flex-end; color: var(--fg-tertiary); font-size: 13px; line-height: 1.5; }
 .esim-price span { color: var(--fg); font-size: 28px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
 .esim-code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .esim-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--border-subtle); }
 .esim-row-copy { display: flex; flex-direction: column; gap: 4px; }
-.esim-logos { display: flex; gap: 6px; margin-bottom: 8px; }
+.esim-row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.esim-logos { display: flex; gap: 6px; }
 .esim-row-title { font-size: 20px; line-height: 1.5; font-weight: 600; }
 .esim-row-note { color: var(--fg-secondary); font-size: 15px; line-height: 1.7; text-wrap: pretty; }
+.esim-row-meta { margin-top: 4px; color: var(--fg-tertiary); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .esim-row > svg { transition: transform 250ms var(--ease-standard); }
 .esim-row:hover > svg { transform: translateX(4px); }
 
@@ -478,9 +544,11 @@ img { max-width: 100%; }
 .article-toc a { display: inline-block; padding-block: 6px; }
 .article-offer { grid-column: 3; grid-row: 1; position: sticky; top: 88px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100svh - 112px); overflow-y: auto; padding: 24px; border-radius: var(--radius-lg); background: var(--bg-subtle); }
 .article-offer-figure { display: flex; flex-direction: column; gap: 4px; color: var(--fg-tertiary); font-size: 13px; line-height: 1.5; }
-.article-offer-figure span:first-child { color: var(--fg); font-size: 14px; font-weight: 500; }
+.article-offer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.article-offer-head > span:first-child { color: var(--fg); font-size: 14px; font-weight: 500; }
 .article-offer-figure .offer-promo { margin-top: 2px; color: var(--fg); }
-.article-offer-figure strong { color: var(--fg); font-size: 40px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.article-offer-status { margin-top: 4px; color: var(--danger-text); font-size: 12px; line-height: 1.5; }
+.article-offer-figure strong { color: var(--fg); font-size: 36px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; }
 .article-offer-link { display: flex; flex-direction: column; gap: 8px; }
 .article-offer-link + .article-offer-link { padding-top: 16px; border-top: 1px solid var(--fill-pressed); }
 .article-offer-link strong { font-size: 14px; font-weight: 500; }
@@ -580,16 +648,15 @@ img { max-width: 100%; }
 @media (max-width: 1099px) {
   .nav-categories { display: none; }
   .hero-chip-icons .brand-icon, .hero-chip-more { width: 24px; height: 24px; }
-  /* 卡片速查: compact rows (render left, details right) below desktop */
-  .offer-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; }
-  .offer-card > * { grid-column: 2; }
-  .offer-render { grid-column: 1; grid-row: 1 / span 6; align-self: start; height: auto; margin-top: 4px; }
+  /* 卡片速查: compact rows for legacy card renders below desktop */
+  .offer-card-render { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; }
+  .offer-card-render > * { grid-column: 2; }
+  .offer-render { grid-column: 1; grid-row: 1 / span 7; align-self: start; height: auto; margin-top: 4px; }
   .offer-render img { width: 96px; filter: drop-shadow(0 8px 8px var(--render-shadow)); }
-  .offer-name { margin-top: 0; }
-  .offer-figure { flex-wrap: wrap; column-gap: 8px; row-gap: 0; margin-top: 10px; white-space: normal; }
+  .offer-card-render .offer-meta { margin-top: 0; }
   .offer-figure span { font-size: 24px; }
-  .offer-perk { margin-bottom: 0; }
-  .offer-actions { justify-content: flex-start; margin-top: 10px; padding-top: 0; border-top: 0; }
+  .offer-card-render .offer-perk { margin-bottom: 0; }
+  .offer-card-render .offer-actions { justify-content: flex-start; margin-top: 10px; padding-top: 0; border-top: 0; }
   .logo-wall { flex-wrap: wrap; gap: 16px; padding: 32px 16px; align-content: center; }
   .logo-wall > div { display: contents; }
   .logo-wall .brand-icon { width: 64px; height: 64px; }
@@ -634,7 +701,7 @@ img { max-width: 100%; }
   .offer-grid { display: flex; flex-direction: column; gap: 0; padding: 0 16px; border-radius: var(--radius-lg); background: var(--bg-subtle); }
   .offer-card { padding: 20px 0; border-radius: 0; background: none; }
   .offer-card + .offer-card { border-top: 1px solid var(--fill-pressed); }
-  .offer-actions .code-button, .offer-actions .round-button { height: 44px; }
+  .offer-actions .code-button, .offer-actions .round-button, .offer-actions .offer-cta { height: 44px; }
   .offer-actions .round-button { width: 44px; }
 
   /* eSIM 速查 */

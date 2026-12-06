@@ -17,9 +17,9 @@ const colors = [
   ['accent-subtle', '胜出高亮底'], ['on-accent-subtle', '胜出高亮字'], ['focus-ring', '焦点环'], ['danger-text', '风险提示'],
 ];
 const type = [
-  ['display', '48 / 1.2 / 600', 'U 卡、全球账户、eSIM'], ['title-1', '36 / 1.35 / 600', 'MEXC 黑卡保姆级开卡教程'], ['title-2', '28 / 1.4 / 600', '卡片速查'],
-  ['title-3', '20 / 1.5 / 600', 'Gate U 卡实测'], ['body-lg', '17 / 1.8', '每张卡都自己开过、付过账单。'], ['body', '15 / 1.7', '返现起，每月最多 100 USDT。'],
-  ['label', '14 / 1.5 / 500', '看开卡教程'], ['caption', '13 / 1.5', '2026-09 · 约 8 分钟'],
+  ['display', '48 / 1.2 / 600', 'U 卡、全球账户、eSIM'], ['title-1', '36 / 1.35 / 600', 'Wise 个人户开户实测教程'], ['title-2', '28 / 1.4 / 600', '核心账户与卡片速查'],
+  ['title-3', '20 / 1.5 / 600', '英国 Monzo 数字银行实测'], ['body-lg', '17 / 1.8', '每张卡都自己开过、付过账单。'], ['body', '15 / 1.7', '开户免费、0 月费，支持 9 币种收款。'],
+  ['label', '14 / 1.5 / 500', '看开卡教程'], ['caption', '13 / 1.5', '2026-12 · 约 8 分钟'],
 ] as const;
 const figures = [['figure-xl', 64, '$200'], ['figure', 40, '€50'], ['figure-sm', 28, '4%']] as const;
 const radii = [['radius-sm', 8], ['radius-md', 14], ['radius-lg', 24], ['radius-full', 999]] as const;
@@ -27,6 +27,7 @@ const spacing = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96];
 
 export default async function Styleguide() {
   const [categories, resources] = await Promise.all([getCategories(), getResources()]);
+  const bySlug = new Map(resources.map((resource) => [resource.slug, resource]));
   const post = resources[0];
   return (
     <main id="main-content" className="container styleguide">
@@ -48,7 +49,7 @@ export default async function Styleguide() {
         {figures.map(([name, size, sample]) => (
           <div className="sg-row" key={name}><code>{name}<small>{size} / tabular-nums</small></code><span className="sg-figure" style={{ fontSize: size }}>{sample}</span></div>
         ))}
-        <div className="sg-row"><code>code<small>Geist Mono 14–15 / 500</small></code><span className="sg-code">VFYXVVSOAA 0XMASON</span></div>
+        <div className="sg-row"><code>code<small>Geist Mono 14–15 / 500</small></code><span className="sg-code">MASON 0XMASON</span></div>
       </section>
 
       <section aria-labelledby="sg-shape"><h2 id="sg-shape">间距、圆角、阴影</h2>
@@ -64,7 +65,7 @@ export default async function Styleguide() {
           <a className="primary-button" href="#sg-controls">主按钮<ArrowRight size={16} weight="bold" aria-hidden="true" /></a>
           <a className="secondary-button" href="#sg-controls">次按钮</a>
           <a className="round-button" href="#sg-controls" aria-label="箭头按钮"><ArrowRight size={16} weight="bold" aria-hidden="true" /></a>
-          <CopyCode code="MWZK02Z" label="示例 邀请码" />
+          <CopyCode code="MASON" label="示例 邀请码" />
           <CopyCode code="0XMASON" label="示例 优惠码" className="code-button-fill" />
           <Link className="text-link" href="/resources">文字链接</Link>
         </div>
@@ -75,7 +76,7 @@ export default async function Styleguide() {
       </section>
 
       <section aria-labelledby="sg-cards"><h2 id="sg-cards">卡片</h2>
-        <div className="offer-grid">{offers.map((offer) => <OfferCard offer={offer} key={offer.slug} />)}</div>
+        <div className="offer-grid">{offers.map((offer) => <OfferCard offer={offer} cover={bySlug.get(offer.slug)?.cover} key={offer.slug} />)}</div>
         {post && <div className="post-grid"><PostCard post={post} category={categories.find((item) => item.slug === post.category)?.title} /></div>}
       </section>
 
