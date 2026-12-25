@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { BrandIcon, OfferCard, PostCard } from "@/components/cards";
 import { CopyCode } from "@/components/copy-code";
+import { Link } from "@/components/site-link";
 import { getCategories, getResources } from "@/lib/resources";
 import { offers } from "@/lib/offers";
 

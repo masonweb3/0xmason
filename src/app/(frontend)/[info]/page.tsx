@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleMarkdown } from '@/components/article-markdown';
+import { Link } from '@/components/site-link';
 import { StructuredData } from '@/components/structured-data';
-import { informationPage, informationPages } from '@/lib/information';
+import { INFORMATION_UPDATED_AT, informationPage, informationPages } from '@/lib/information';
 import { author, breadcrumbs, pageMetadata } from '@/lib/site';
 
 type Props = { params: Promise<{ info: string }> };
@@ -32,7 +32,7 @@ export default async function InformationPage({ params }: Props) {
     <header className="article-header">
       <h1>{page.title}</h1>
       <p className="article-summary">{page.description}</p>
-      <p className="article-meta">更新于 <time dateTime="2026-11-29">2026-11-29</time></p>
+      <p className="article-meta">更新于 <time dateTime={INFORMATION_UPDATED_AT}>{INFORMATION_UPDATED_AT}</time></p>
     </header>
     <div className="article-prose"><ArticleMarkdown content={page.body} images={{}} /></div>
   </main>;

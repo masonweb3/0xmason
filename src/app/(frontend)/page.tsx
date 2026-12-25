@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { CDNImage as Image } from '@/components/cdn-image';
 import { CopyCode } from "@/components/copy-code";
+import { Link } from "@/components/site-link";
 import { StructuredData } from "@/components/structured-data";
 import { BrandIcon, OfferCard, PostCard } from "@/components/cards";
 import { getCategories, getHeroBrands, getResources, resourceHref } from "@/lib/resources";
@@ -26,7 +26,7 @@ export default async function Home() {
   const fanCards = brands.filter((brand) => brand.card).slice(0, FAN_CARDS).reverse();
   const categoryTitle = new Map(categories.map((category) => [category.slug, category.title]));
   const review = resources.find((resource) => resource.slug === REVIEW_SLUG);
-  const latest = resources.filter((resource) => resource.slug !== REVIEW_SLUG).slice(0, 9);
+  const latest = resources.filter((resource) => resource.slug !== REVIEW_SLUG).slice(0, 12);
   const liveCategories = categories.filter((category) => resources.some((resource) => resource.category === category.slug));
   // The quick-reference data is hard-coded; resolve each live article's canonical URL by slug so category splits never create redirect links.
   const bySlug = new Map(resources.map((resource) => [resource.slug, resource]));
@@ -65,7 +65,7 @@ export default async function Home() {
           </div>
           <div className="hero-stage">
             {!!fanCards.length && <div className="hero-fan" aria-hidden="true">
-              {fanCards.map(({ id, card }, index) => card && <Image key={id} src={card.src} sources={card.sources} alt="" width={card.width || 856} height={card.height || 540} preload={index === fanCards.length - 1} loading="eager" sizes="(max-width: 767px) 210px, 330px" />)}
+              {fanCards.map(({ id, card }, index) => card && <Image key={id} src={card.src} sources={card.sources} alt="" width={card.width || 856} height={card.height || 540} preload={index === fanCards.length - 1} sizes="(max-width: 767px) 210px, 330px" />)}
             </div>}
             <div className="hero-chips">
               {heroGroups.map(({ kind, title, unit }) => {
@@ -75,7 +75,7 @@ export default async function Home() {
                   <div className="hero-chip" key={kind}>
                     <p><strong>{title}</strong>{group.length} {unit}</p>
                     <span className="hero-chip-icons" aria-hidden="true">
-                      {shown.map(({ id, icon }) => <Image className="brand-icon" key={id} src={icon.src} sources={icon.sources} alt="" width={192} height={192} loading="eager" sizes="28px" />)}
+                      {shown.map(({ id, icon }) => <Image className="brand-icon" key={id} src={icon.src} sources={icon.sources} alt="" width={192} height={192} sizes="28px" />)}
                       {shown.length < group.length && <span className="hero-chip-more">+{group.length - shown.length}</span>}
                     </span>
                   </div>
@@ -185,7 +185,7 @@ export default async function Home() {
           {review.cover && <Image src={review.cover.src} sources={review.cover.sources} width={review.cover.width} height={review.cover.height} alt="" sizes="(max-width: 767px) 90vw, 580px" />}
           <div className="review-copy">
             <span className="post-meta">AI 测评{review.recordedAt && ` · ${review.recordedAt}`}</span>
-            <h3>{review.title}</h3>
+            <h3><Link className="review-title-link" href={resourceHref(review)}>{review.title}</Link></h3>
             <table className="review-table">
               <thead><tr><td /><th scope="col">Opus 5.5</th><th scope="col">GPT-6 Astra</th></tr></thead>
               <tbody>

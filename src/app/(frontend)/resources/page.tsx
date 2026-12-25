@@ -1,29 +1,51 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { getCategories, getResources, categoryCount } from "@/lib/resources";
+import { getCategories, getResources, categoryCount, resourceHref, type CategorySlug, type ResourceSummary } from "@/lib/resources";
 import { CategoryArtwork } from "@/components/category-artwork";
+import { Link } from "@/components/site-link";
 import { breadcrumbs, collectionPageSchema, pageMetadata } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = pageMetadata({ title: "精选资源", description: "Mason 的账户与支付、eSIM 保号、AI 测评和网络工具记录。按主题浏览银行卡、全球账户、AI 订阅、海外号码和代理网关的文章。", path: "/resources" });
+
+const RESOURCES_TITLE = "海外银行、U 卡、港美股与 eSIM 实测目录";
+const RESOURCES_DESCRIPTION = "Mason 的海外银行开户、U 卡支付、港美股券商、全球账户出入金、CRS 税务、海外 eSIM 保号与网络工具实测全目录，收录全部实操教程。";
+
+export const metadata: Metadata = pageMetadata({
+  title: RESOURCES_TITLE,
+  description: RESOURCES_DESCRIPTION,
+  path: "/resources",
+});
 
 export default async function ResourcesPage() {
   const [categories, articles] = await Promise.all([getCategories(), getResources()]);
+  const byCategory = new Map<CategorySlug, ResourceSummary[]>();
+  for (const article of articles) {
+    const bucket = byCategory.get(article.category);
+    if (bucket) bucket.push(article);
+    else byCategory.set(article.category, [article]);
+  }
+  const groupedCategories = categories.flatMap((category) => {
+    const items = byCategory.get(category.slug) || [];
+    return items.length ? [{ category, items }] : [];
+  });
+  const schemaItems = articles.length
+    ? articles.map((article) => ({ name: article.title, path: resourceHref(article) }))
+    : categories.map((category) => ({ name: category.title, path: `/resources/${category.slug}` }));
+
   return (
     <main id="main-content" className="container library-page">
       <StructuredData value={breadcrumbs([{ name: "首页", path: "/" }, { name: "精选资源", path: "/resources" }])} />
       <StructuredData value={collectionPageSchema({
         name: "精选资源",
-        description: "Mason 的账户与支付、eSIM 保号、AI 测评和网络工具记录。",
+        description: RESOURCES_DESCRIPTION,
         path: "/resources",
-        items: categories.map((category) => ({ name: category.title, path: `/resources/${category.slug}` })),
+        items: schemaItems,
       })} />
       <nav className="breadcrumb" aria-label="面包屑"><Link href="/">首页</Link><span aria-hidden="true">/</span><span>精选资源</span></nav>
       <div className="page-intro">
         <h1>精选资源</h1>
-        <p>先选一个主题，再找需要的文章。</p>
+        <p>按主题浏览分类专栏，或在下方索引中直达全部实测教程。</p>
       </div>
       <div className="category-index">
         {categories.map((category) => (
@@ -38,6 +60,44 @@ export default async function ResourcesPage() {
           </Link>
         ))}
       </div>
+
+      {!!groupedCategories.length && (
+        <section className="catalog-all" aria-labelledby="catalog-all-heading">
+          <div className="directory-heading">
+            <h2 id="catalog-all-heading">全部实测文章索引</h2>
+            <span>共 {articles.length} 篇文章</span>
+          </div>
+          <div className="catalog-groups">
+            {groupedCategories.map(({ category, items }) => (
+              <section className="catalog-group" key={category.slug} aria-labelledby={`catalog-${category.slug}`}>
+                <div className="catalog-group-head">
+                  <h3 id={`catalog-${category.slug}`}>
+                    <Link href={`/resources/${category.slug}`}>{category.title}</Link>
+                  </h3>
+                  <Link className="catalog-group-more" href={`/resources/${category.slug}`}>
+                    <span>进入专栏（{items.length}）</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                </div>
+                <ul className="catalog-grid">
+                  {items.map((article) => (
+                    <li key={article.slug}>
+                      <Link className="catalog-item" href={resourceHref(article)}>
+                        <span className="catalog-item-title">{article.title}</span>
+                        {article.recordedAt && (
+                          <time className="catalog-item-date" dateTime={article.recordedAt}>
+                            {article.recordedAt}
+                          </time>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

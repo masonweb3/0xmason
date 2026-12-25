@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const feed = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${escapeXML(site.title)}</title><link>${site.url}</link><description>${escapeXML(site.description)}</description><language>zh-CN</language><atom:link href="${absoluteUrl('/feed.xml')}" rel="self" type="application/rss+xml"/>${items}</channel></rss>`;
   const etag = `"${createHash('sha256').update(feed).digest('hex').slice(0, 16)}"`;
   const lastModified = resources[0]?.updatedAt ? new Date(resources[0].updatedAt).toUTCString() : undefined;
-  const cacheControl = isIndexingEnabled() ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600' : 'no-store';
+  const cacheControl = isIndexingEnabled() ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=604800' : 'no-store';
   const headers: Record<string, string> = {
     'Content-Type': 'application/rss+xml; charset=utf-8',
     'Cache-Control': cacheControl,
