@@ -121,8 +121,31 @@ test('edge cache headers apply to static-path DB routes only in indexed producti
     const cachedSources = prodRules
       .filter((rule) => rule.headers.some(({ key }) => key === 'Vercel-CDN-Cache-Control'))
       .map((rule) => rule.source);
-    assert.deepEqual(cachedSources, ['/', '/resources', '/resources/:category/:article', '/sitemap.xml']);
+    assert.deepEqual(cachedSources, ['/', '/resources', '/resources/:category', '/resources/:category/:article', '/sitemap.xml', '/feed.xml']);
+    const edgeRule = prodRules.find((rule) => rule.source === '/resources/:category');
+    assert.ok(edgeRule?.headers.some(({ key, value }) => key === 'Vercel-CDN-Cache-Control' && value.includes('stale-while-revalidate=604800')));
+    assert.ok(edgeRule?.headers.some(({ key, value }) => key === 'Cache-Control' && value === 'public, max-age=0, must-revalidate'));
   } finally {
     for (const [key, value] of Object.entries(env)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
+  }
+});
+
+test('public frontend routes route internal links through SiteLink to suppress automatic viewport RSC prefetch storms', () => {
+  const siteLinkSource = readFileSync(new URL('../src/components/site-link.tsx', import.meta.url), 'utf8');
+  assert.match(siteLinkSource, /prefetch\s*=\s*false/);
+  const frontendFiles = [
+    '../src/components/site-header.tsx',
+    '../src/components/site-footer.tsx',
+    '../src/components/cards.tsx',
+    '../src/components/article-view.tsx',
+    '../src/app/(frontend)/page.tsx',
+    '../src/app/(frontend)/resources/page.tsx',
+    '../src/app/(frontend)/resources/[category]/page.tsx',
+    '../src/app/(frontend)/[info]/page.tsx',
+    '../src/app/(frontend)/not-found.tsx',
+  ];
+  for (const relativePath of frontendFiles) {
+    const source = readFileSync(new URL(relativePath, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /from\s+['"]next\/link['"]/, `${relativePath} should use SiteLink`);
   }
 });

@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { primaryCategories } from '@/lib/site';
+import { Link } from './site-link';
 
 export function SiteFooter() {
   return (

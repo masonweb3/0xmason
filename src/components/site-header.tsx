@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { ArrowUpRight, XLogo } from "@phosphor-icons/react/dist/ssr";
 import { headerCategories, site } from "@/lib/site";
+import { Link } from "./site-link";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {

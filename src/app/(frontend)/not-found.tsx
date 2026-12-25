@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { Link } from "@/components/site-link";
 
 export const metadata = { title: "页面未找到", robots: { index: false, follow: false } };
 

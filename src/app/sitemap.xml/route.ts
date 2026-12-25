@@ -1,0 +1,69 @@
+import { createHash } from 'node:crypto';
+import { getCategories, getResources, resourceHref } from '@/lib/resources';
+import { INFORMATION_UPDATED_AT, informationPages } from '@/lib/information';
+import { absoluteUrl, isIndexingEnabled } from '@/lib/site';
+
+export const dynamic = 'force-dynamic';
+
+const escapeXML = (value: string) => value.replace(/[<>&'"]/g, (char) => `&#${char.charCodeAt(0)};`);
+
+type SitemapItem = {
+  url: string;
+  lastModified?: string;
+  images?: string[];
+};
+
+function renderSitemapXML(items: SitemapItem[]) {
+  const entries = items.map(({ url, lastModified, images }) => {
+    const imageNodes = (images || []).map((src) => `<image:image><image:loc>${escapeXML(src)}</image:loc></image:image>`).join('');
+    const lastmodNode = lastModified ? `<lastmod>${escapeXML(lastModified)}</lastmod>` : '';
+    return `<url><loc>${escapeXML(url)}</loc>${imageNodes}${lastmodNode}</url>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${entries}</urlset>`;
+}
+
+export async function GET(request: Request) {
+  if (!isIndexingEnabled()) {
+    return new Response(renderSitemapXML([]), {
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  const [categories, resources] = await Promise.all([getCategories(), getResources()]);
+  // Listing pages change when their newest article does; resources are sorted newest first.
+  const latest = resources[0]?.updatedAt;
+  const infoLastModified = `${INFORMATION_UPDATED_AT}T00:00:00.000Z`;
+
+  const items: SitemapItem[] = [
+    { url: absoluteUrl('/'), lastModified: latest },
+    { url: absoluteUrl('/resources'), lastModified: latest },
+    ...Object.keys(informationPages).map((slug) => ({ url: absoluteUrl(`/${slug}`), lastModified: infoLastModified })),
+    ...categories.flatMap((category) => {
+      const newest = resources.find((article) => article.category === category.slug);
+      return newest ? [{ url: absoluteUrl(`/resources/${category.slug}`), lastModified: newest.updatedAt }] : [];
+    }),
+    ...resources.filter((article) => article.status === 'ready').map((article) => ({
+      url: absoluteUrl(resourceHref(article)),
+      lastModified: article.updatedAt,
+      images: [...new Set([article.shareImage.src, ...(article.cover ? [article.cover.src] : [])])],
+    })),
+  ];
+
+  const xml = renderSitemapXML(items);
+  const etag = `"${createHash('sha256').update(xml).digest('hex').slice(0, 16)}"`;
+  const lastModified = latest ? new Date(latest).toUTCString() : undefined;
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=604800',
+    ETag: etag,
+    ...(lastModified ? { 'Last-Modified': lastModified } : {}),
+  };
+
+  if (request.headers.get('if-none-match') === etag) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(xml, { headers });
+}

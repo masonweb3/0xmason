@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { ArrowRight, Warning } from "@phosphor-icons/react/dist/ssr";
 import { CDNImage as Image } from './cdn-image';
 import { CopyCode } from "./copy-code";
+import { Link } from "./site-link";
 import { resourceHref, type ArticleImage, type ResourceSummary } from "@/lib/resources";
 import { brandIcon, cardImage, type Offer } from "@/lib/offers";
 
@@ -21,8 +21,8 @@ export function OfferCard({ offer, href, cover }: { offer: Offer; href?: string;
           <Image src={cardImage(offer.card)} alt={offer.cardAlt || offer.name} width={856} height={540} sizes="(max-width: 1099px) 96px, 200px" />
         </div>
       ) : cover ? (
-        <Link className="offer-cover" href={targetHref} tabIndex={-1} aria-hidden="true">
-          <Image src={cover.src} sources={cover.sources} alt="" width={cover.width} height={cover.height} sizes="(max-width: 767px) 90vw, (max-width: 1099px) 44vw, 260px" />
+        <Link className="offer-cover" href={targetHref} tabIndex={-1}>
+          <Image src={cover.src} sources={cover.sources} alt={offer.cardAlt || `${offer.name} 开户实测教程`} width={cover.width} height={cover.height} sizes="(max-width: 767px) 90vw, (max-width: 1099px) 44vw, 260px" />
         </Link>
       ) : null}
       <div className="offer-meta">
@@ -36,7 +36,7 @@ export function OfferCard({ offer, href, cover }: { offer: Offer; href?: string;
       <div className="offer-name">
         {offer.brand ? <BrandIcon name={offer.brand} size={32} /> : <span className="brand-monogram" aria-hidden="true">{monogram}</span>}
         <div>
-          <h3>{offer.name}</h3>
+          <h3><Link className="offer-title-link" href={targetHref}>{offer.name}</Link></h3>
           <span className="offer-requirement">{offer.warn && <Warning size={14} aria-hidden="true" />}{offer.requirement}</span>
         </div>
       </div>

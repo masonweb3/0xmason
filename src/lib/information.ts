@@ -105,6 +105,8 @@ GitHub issue 是公开的。请不要在反馈中贴护照、完整卡号、验�
   },
 } as const;
 
+export const INFORMATION_UPDATED_AT = '2026-11-29';
+
 export type InformationSlug = keyof typeof informationPages;
 
 export function informationPage(slug: string) {

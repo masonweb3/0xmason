@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { getCategories, categoryCount, getCategory, getCategoryResources, resourceHref } from "@/lib/resources";
 import { CDNImage } from "@/components/cdn-image";
 import { CategoryArtwork } from "@/components/category-artwork";
+import { Link } from "@/components/site-link";
 import { breadcrumbs, collectionPageSchema, pageMetadata } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
 

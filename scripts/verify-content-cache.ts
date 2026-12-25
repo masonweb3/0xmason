@@ -63,14 +63,14 @@ try {
   const html = await page(path, 'Cache initial title');
   for (const image of media.rows) assert.ok(html.includes(`https://cdn.0xmason.com/media/${image.filename}`), 'Mapped and direct images render');
   assert.ok(!html.includes('请先添加到媒体库'));
-  for (const listing of ['/', '/resources/global-accounts', '/feed.xml']) await page(listing, 'Cache initial title');
+  for (const listing of ['/', '/resources', '/resources/global-accounts', '/feed.xml']) await page(listing, 'Cache initial title');
   await db.query('update cms.articles set title=$1 where id=$2', ['Direct database edit', article.id]);
   await page(path, 'Cache initial title');
-  for (const listing of ['/', '/resources/global-accounts', '/feed.xml']) await page(listing, 'Cache initial title');
+  for (const listing of ['/', '/resources', '/resources/global-accounts', '/feed.xml']) await page(listing, 'Cache initial title');
   console.log('PASS shared cache survives separate HTTP requests without reading changed database rows');
 
   await api(`articles/${article.id}`, 'PATCH', { title: 'Cache published revision', summary: 'Cache revised summary', _status: 'published' });
-  for (const target of [path, '/', '/resources/global-accounts', '/feed.xml']) await page(target, 'Cache published revision');
+  for (const target of [path, '/', '/resources', '/resources/global-accounts', '/feed.xml']) await page(target, 'Cache published revision');
   await api(`articles/${article.id}?draft=true`, 'PATCH', { title: 'PRIVATE DRAFT REVISION', _status: 'draft' });
   assert.ok(!(await page(path, 'Cache published revision')).includes('PRIVATE DRAFT REVISION'));
   await page(`/preview/${article.id}`, 'PRIVATE DRAFT REVISION', 200, true);

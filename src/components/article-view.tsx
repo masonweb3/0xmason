@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { CDNImage as Image } from './cdn-image';
+import { Link } from './site-link';
 import { ArrowUpRight, Info } from '@phosphor-icons/react/dist/ssr';
 import { ArticleMarkdown } from './article-markdown';
 import { ArticleContents } from './article-contents';
