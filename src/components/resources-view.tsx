@@ -6,18 +6,16 @@ import { Link } from "@/components/site-link";
 import { breadcrumbs, collectionPageSchema, pageMetadata } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
 
-export const dynamic = "force-dynamic";
-
 const RESOURCES_TITLE = "海外银行、U 卡、港美股与 eSIM 实测目录";
 const RESOURCES_DESCRIPTION = "Mason 的海外银行开户、U 卡支付、港美股券商、全球账户出入金、CRS 税务、海外 eSIM 保号与网络工具实测全目录，收录全部实操教程。";
 
-export const metadata: Metadata = pageMetadata({
+export const resourcesMetadata: Metadata = pageMetadata({
   title: RESOURCES_TITLE,
   description: RESOURCES_DESCRIPTION,
   path: "/resources",
 });
 
-export default async function ResourcesPage() {
+export async function ResourcesCatalogView() {
   const [categories, articles] = await Promise.all([getCategories(), getResources()]);
   const byCategory = new Map<CategorySlug, ResourceSummary[]>();
   for (const article of articles) {

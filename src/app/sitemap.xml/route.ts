@@ -33,17 +33,18 @@ export async function GET(request: Request) {
   }
 
   const [categories, resources] = await Promise.all([getCategories(), getResources()]);
-  // Listing pages change when their newest article does; resources are sorted newest first.
-  const latest = resources[0]?.updatedAt;
+  // Listing pages bump <lastmod> when a new article publishes; HTTP Last-Modified reflects the newest edit.
+  const latestPublished = resources[0]?.publishedAt;
+  const latestUpdated = resources.reduce<string | undefined>((max, item) => (!max || item.updatedAt > max ? item.updatedAt : max), undefined);
   const infoLastModified = `${INFORMATION_UPDATED_AT}T00:00:00.000Z`;
 
   const items: SitemapItem[] = [
-    { url: absoluteUrl('/'), lastModified: latest },
-    { url: absoluteUrl('/resources'), lastModified: latest },
+    { url: absoluteUrl('/'), lastModified: latestPublished },
+    { url: absoluteUrl('/resources'), lastModified: latestPublished },
     ...Object.keys(informationPages).map((slug) => ({ url: absoluteUrl(`/${slug}`), lastModified: infoLastModified })),
     ...categories.flatMap((category) => {
       const newest = resources.find((article) => article.category === category.slug);
-      return newest ? [{ url: absoluteUrl(`/resources/${category.slug}`), lastModified: newest.updatedAt }] : [];
+      return newest ? [{ url: absoluteUrl(`/resources/${category.slug}`), lastModified: newest.publishedAt }] : [];
     }),
     ...resources.filter((article) => article.status === 'ready').map((article) => ({
       url: absoluteUrl(resourceHref(article)),
@@ -54,10 +55,10 @@ export async function GET(request: Request) {
 
   const xml = renderSitemapXML(items);
   const etag = `"${createHash('sha256').update(xml).digest('hex').slice(0, 16)}"`;
-  const lastModified = latest ? new Date(latest).toUTCString() : undefined;
+  const lastModified = latestUpdated ? new Date(latestUpdated).toUTCString() : undefined;
   const headers: Record<string, string> = {
     'Content-Type': 'application/xml; charset=utf-8',
-    'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=604800',
+    'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=604800',
     ETag: etag,
     ...(lastModified ? { 'Last-Modified': lastModified } : {}),
   };

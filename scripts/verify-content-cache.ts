@@ -64,6 +64,19 @@ try {
   for (const image of media.rows) assert.ok(html.includes(`https://cdn.0xmason.com/media/${image.filename}`), 'Mapped and direct images render');
   assert.ok(!html.includes('请先添加到媒体库'));
   for (const listing of ['/', '/resources', '/resources/global-accounts', '/feed.xml']) await page(listing, 'Cache initial title');
+  for (const target of ['/', '/resources', '/resources/global-accounts']) {
+    const first = await fetch(`${base}${target}`, { signal: AbortSignal.timeout(30_000) });
+    assert.equal(first.status, 200, `${target} initial 200`);
+    const etag = first.headers.get('etag');
+    const cc = first.headers.get('cache-control') || '';
+    assert.ok(etag, `${target} emits ETag for Vercel Edge 304 conditional requests`);
+    assert.ok(!cc.includes('no-store') && cc.includes('s-maxage=3600'), `${target} emits ISR s-maxage Cache-Control (${cc})`);
+    await first.text();
+    const second = await fetch(`${base}${target}`, { signal: AbortSignal.timeout(30_000) });
+    assert.equal(second.headers.get('x-nextjs-cache'), 'HIT', `${target} serves from ISR cache`);
+    assert.equal(second.headers.get('etag'), etag, `${target} emits stable deterministic ETag across ISR hits`);
+    await second.text();
+  }
   await db.query('update cms.articles set title=$1 where id=$2', ['Direct database edit', article.id]);
   await page(path, 'Cache initial title');
   for (const listing of ['/', '/resources', '/resources/global-accounts', '/feed.xml']) await page(listing, 'Cache initial title');

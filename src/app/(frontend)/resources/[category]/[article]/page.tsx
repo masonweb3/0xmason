@@ -7,11 +7,11 @@ import { pageMetadata } from '@/lib/site';
 
 type PageParams = { category: string; article: string };
 
-// Keep article rendering dynamic so category-move 308 redirects emit a single Location header and
-// timed affiliate links expire on the clock; Vercel Edge caches public responses via Vercel-CDN-Cache-Control.
+// Keep article rendering dynamic so category-move 308 redirects emit a single Location header
+// (Next.js 16 ISR duplicates Location on permanentRedirect) and timed affiliate links expire on the clock;
+// Vercel Edge caches public responses for 1h fresh + 7d SWR via Vercel-CDN-Cache-Control.
 export const dynamic = 'force-dynamic';
 
-// Article slugs are unique, so an article moved to another category keeps its old address through a 308.
 async function findArticle(category: string, slug: string) {
   const article = await getResource(category, slug);
   if (article) return article;
@@ -23,8 +23,15 @@ async function findArticle(category: string, slug: string) {
 export async function generateMetadata({ params }: { params: Promise<PageParams> }): Promise<Metadata> {
   const { category, article } = await params;
   const current = await findArticle(category, article);
-  return pageMetadata({ title: current.seoTitle, description: current.seoDescription, path: resourceHref(current), image: current.shareImage, article: { updatedAt: current.updatedAt } });
+  return pageMetadata({
+    title: current.seoTitle,
+    description: current.seoDescription,
+    path: resourceHref(current),
+    image: current.shareImage,
+    article: { publishedAt: current.publishedAt, updatedAt: current.updatedAt },
+  });
 }
+
 export default async function ArticlePage({ params }: { params: Promise<PageParams> }) {
   const { category: categorySlug, article: articleSlug } = await params;
   const article = await findArticle(categorySlug, articleSlug);

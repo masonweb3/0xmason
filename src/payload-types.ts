@@ -152,6 +152,10 @@ export interface Article {
   cover?: (number | null) | Media;
   recordedAt?: string | null;
   /**
+   * 首次发布自动记录，日常勘误修改不会覆盖
+   */
+  publishedAt?: string | null;
+  /**
    * 切换格式不会自动转换已有正文
    */
   bodyFormat: 'richtext' | 'markdown';
@@ -436,6 +440,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   brands?: T;
   cover?: T;
   recordedAt?: T;
+  publishedAt?: T;
   bodyFormat?: T;
   body?: T;
   markdown?: T;

@@ -13,7 +13,7 @@ export const Articles: CollectionConfig = {
   slug: 'articles',
   labels: { singular: '文章', plural: '文章' },
   admin: {
-    useAsTitle: 'title', group: '内容', defaultColumns: ['title', 'category', '_status', 'updatedAt'],
+    useAsTitle: 'title', group: '内容', defaultColumns: ['title', 'category', '_status', 'publishedAt', 'updatedAt'],
     preview: (doc) => doc.id ? `/preview/${doc.id}` : null,
     description: '保存草稿后可预览，发布后前台读取正式版本',
   },
@@ -24,6 +24,7 @@ export const Articles: CollectionConfig = {
     if (next._status === 'published') {
       if (next.bodyFormat === 'markdown' && !next.markdown?.trim()) throw new APIError('发布前请填写正文', 400);
       if (next.bodyFormat === 'richtext' && !hasContent(next.body)) throw new APIError('发布前请填写正文', 400);
+      if (!next.publishedAt) data.publishedAt = originalDoc?.publishedAt || new Date().toISOString();
     }
     return data;
   }], afterChange: [refreshPublicContent, async ({ doc, req }) => {
@@ -41,8 +42,11 @@ export const Articles: CollectionConfig = {
     { name: 'brands', label: '品牌', type: 'join', collection: 'brands', on: 'articles', defaultLimit: 20,
       admin: { allowCreate: true, defaultColumns: ['name', 'kind'], description: '首页首屏按这里的品牌加 logo。新品牌点「新建」；已有的品牌到「品牌」里把这篇文章勾上' } },
     { name: 'cover', label: '封面', type: 'upload', relationTo: 'media' },
-    { name: 'recordedAt', label: '记录月份', type: 'text', admin: { placeholder: '2026-09' }, validate: (value: string | null | undefined) => !value || /^\d{4}-(0[1-9]|1[0-2])$/.test(value) || '使用 YYYY-MM 格式' },
-    { name: 'bodyFormat', label: '正文格式', type: 'radio', defaultValue: 'richtext', required: true, options: [{ label: '图文编辑', value: 'richtext' }, { label: 'Markdown', value: 'markdown' }], admin: { layout: 'horizontal', description: '切换格式不会自动转换已有正文' } },
+    { type: 'row', fields: [
+      { name: 'recordedAt', label: '记录月份', type: 'text', admin: { width: '50%', placeholder: '2026-09' }, validate: (value: string | null | undefined) => !value || /^\d{4}-(0[1-9]|1[0-2])$/.test(value) || '使用 YYYY-MM 格式' },
+      { name: 'publishedAt', label: '首次发布时间', type: 'date', admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' }, description: '首次发布自动记录，日常勘误修改不会覆盖' } },
+    ] },
+    { name: 'bodyFormat', label: '正文格式', type: 'radio', defaultValue: 'markdown', required: true, options: [{ label: '图文编辑', value: 'richtext' }, { label: 'Markdown', value: 'markdown' }], admin: { layout: 'horizontal', description: '切换格式不会自动转换已有正文' } },
     { name: 'body', label: '正文', type: 'richText', admin: { condition: (_, sibling) => sibling.bodyFormat !== 'markdown' } },
     { name: 'markdown', label: 'Markdown 正文', type: 'code', admin: { language: 'markdown', condition: (_, sibling) => sibling.bodyFormat === 'markdown' } },
     { name: 'sourceImageMap', label: '原稿图片映射', type: 'json', admin: { hidden: true } },

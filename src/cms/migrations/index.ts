@@ -7,6 +7,7 @@ import * as migration_20260925_141228_brands from './20260925_141228_brands';
 import * as migration_20261001_190448_reset_password_requested_at from './20261001_190448_reset_password_requested_at';
 import * as migration_20261003_145001_network_category from './20261003_145001_network_category';
 import * as migration_20261129_023500_split_vertical_categories from './20261129_023500_split_vertical_categories';
+import * as migration_20261226_053000_article_published_at from './20261226_053000_article_published_at';
 
 export const migrations = [
   {
@@ -53,5 +54,10 @@ export const migrations = [
     up: migration_20261129_023500_split_vertical_categories.up,
     down: migration_20261129_023500_split_vertical_categories.down,
     name: '20261129_023500_split_vertical_categories',
+  },
+  {
+    up: migration_20261226_053000_article_published_at.up,
+    down: migration_20261226_053000_article_published_at.down,
+    name: '20261226_053000_article_published_at',
   },
 ];

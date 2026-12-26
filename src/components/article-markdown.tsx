@@ -109,7 +109,7 @@ const components: Components = {
     // `![说明](https://cdn.0xmason.com/….mp4)` embeds a video; #t=0.1 gives iOS a first frame.
     if (typeof src === "string" && isCDNVideo(src)) return (
       <figure className="article-figure">
-        <video src={`${src}#t=0.1`} controls playsInline preload="metadata" aria-label={alt} />
+        <video src={`${src}#t=0.1`} controls playsInline preload="none" aria-label={alt} />
         <figcaption>{alt}</figcaption>
       </figure>
     );
