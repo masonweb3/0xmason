@@ -69,7 +69,7 @@ export function pageMetadata({ title, description, path, image = site.image, ind
   path: string;
   image?: string | { src: string; width?: number; height?: number };
   indexable?: boolean;
-  article?: { updatedAt: string };
+  article?: { publishedAt?: string; updatedAt: string };
 }): Metadata {
   const index = isIndexingEnabled() && indexable;
   const branded = title.includes(site.name);
@@ -93,7 +93,7 @@ export function pageMetadata({ title, description, path, image = site.image, ind
       siteName: site.name,
       locale: "zh_CN",
       images,
-      ...(article ? { type: "article" as const, authors: [absoluteUrl("/about")], modifiedTime: article.updatedAt } : { type: "website" as const }),
+      ...(article ? { type: "article" as const, authors: [absoluteUrl("/about")], ...(article.publishedAt ? { publishedTime: article.publishedAt } : {}), modifiedTime: article.updatedAt } : { type: "website" as const }),
     },
     twitter: { card: "summary_large_image", title: socialTitle, description, site: "@0xmason", creator: "@0xmason", images },
   };

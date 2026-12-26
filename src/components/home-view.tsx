@@ -8,8 +8,7 @@ import { getCategories, getHeroBrands, getResources, resourceHref } from "@/lib/
 import { author, pageMetadata, site } from "@/lib/site";
 import { brandNames, esimGuides, esimWall, heroGroups, marquee, offers, saily } from "@/lib/offers";
 
-export const dynamic = "force-dynamic";
-export const metadata = pageMetadata({ title: site.title, description: site.description, path: "/" });
+export const homeMetadata = pageMetadata({ title: site.title, description: site.description, path: "/" });
 
 const REVIEW_SLUG = 'opus-5-5-vs-gpt-6-astra';
 const FAN_CARDS = 5; // the fan has hand-tuned slots for five cards
@@ -21,7 +20,7 @@ const reviewRows = [
   { label: '5 位朋友盲评', opus: '5 票', astra: '0 票', winner: 'opus' },
 ];
 
-export default async function Home() {
+export async function HomeView() {
   const [categories, resources, brands] = await Promise.all([getCategories(), getResources(), getHeroBrands()]);
   const fanCards = brands.filter((brand) => brand.card).slice(0, FAN_CARDS).reverse();
   const categoryTitle = new Map(categories.map((category) => [category.slug, category.title]));
@@ -47,7 +46,7 @@ export default async function Home() {
       <StructuredData value={{
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, alternateName: "0xmason", description: site.description, inLanguage: "zh-CN", publisher: { "@id": `${site.url}/#person` } },
+          { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.name, alternateName: ["0xmason", "0xmason.com", "Mason 的实测笔记"], description: site.description, inLanguage: "zh-CN", publisher: { "@id": `${site.url}/#person` } },
           author,
         ],
       }} />

@@ -50,7 +50,7 @@ test('CDN mp4 embeds render as videos; other sources stay images', () => {
     content: '![并排版](https://cdn.0xmason.com/media/video/a.mp4)\n\n![外站](https://other.example/a.mp4)',
     images: {},
   }));
-  assert.match(html, /<video src="https:\/\/cdn\.0xmason\.com\/media\/video\/a\.mp4#t=0\.1" controls="" playsInline="" preload="metadata" aria-label="并排版"><\/video><figcaption>并排版<\/figcaption>/);
+  assert.match(html, /<video src="https:\/\/cdn\.0xmason\.com\/media\/video\/a\.mp4#t=0\.1" controls="" playsInline="" preload="none" aria-label="并排版"><\/video><figcaption>并排版<\/figcaption>/);
   assert.doesNotMatch(html, /other\.example[^"]*"[^>]*controls/);
 });
 

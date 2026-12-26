@@ -20,6 +20,7 @@ function makeArticle(
     seoDescription: summary,
     status: 'ready',
     recordedAt: updatedAt.slice(0, 7),
+    publishedAt: updatedAt,
     updatedAt,
     shareImage: { src: 'https://cdn.0xmason.com/site/images/social/mason.10adfd2b445d9a5f-1200w.webp' },
   };

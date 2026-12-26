@@ -34,11 +34,15 @@ test('social metadata preserves actual uploaded dimensions and never invents unk
   assert.equal(pageMetadata(input).alternates?.canonical, `${site.url}${input.path}`);
 });
 
-test('article metadata uses the real update timestamp without fabricating a publication date', () => {
+test('article metadata uses real publication and update timestamps without fabricating missing dates', () => {
+  const publishedAt = '2026-01-01T00:00:00.000Z';
   const updatedAt = '2026-01-02T03:04:05.000Z';
-  const metadata = pageMetadata({ title: 'Example', description: 'Description', path: '/example', article: { updatedAt } });
-  assert.equal((metadata.openGraph as { modifiedTime?: string }).modifiedTime, updatedAt);
-  assert.equal((metadata.openGraph as { publishedTime?: string }).publishedTime, undefined);
+  const withoutPub = pageMetadata({ title: 'Example', description: 'Description', path: '/example', article: { updatedAt } });
+  assert.equal((withoutPub.openGraph as { modifiedTime?: string }).modifiedTime, updatedAt);
+  assert.equal((withoutPub.openGraph as { publishedTime?: string }).publishedTime, undefined);
+  const withPub = pageMetadata({ title: 'Example', description: 'Description', path: '/example', article: { publishedAt, updatedAt } });
+  assert.equal((withPub.openGraph as { publishedTime?: string }).publishedTime, publishedAt);
+  assert.equal((withPub.openGraph as { modifiedTime?: string }).modifiedTime, updatedAt);
 });
 
 test('structured data cannot close its script element through article content', () => {
@@ -133,15 +137,19 @@ test('edge cache headers apply to static-path DB routes only in indexed producti
 test('public frontend routes route internal links through SiteLink to suppress automatic viewport RSC prefetch storms', () => {
   const siteLinkSource = readFileSync(new URL('../src/components/site-link.tsx', import.meta.url), 'utf8');
   assert.match(siteLinkSource, /prefetch\s*=\s*false/);
-  const frontendFiles = [
+    const frontendFiles = [
     '../src/components/site-header.tsx',
     '../src/components/site-footer.tsx',
     '../src/components/cards.tsx',
     '../src/components/article-view.tsx',
-    '../src/app/(frontend)/page.tsx',
-    '../src/app/(frontend)/resources/page.tsx',
+    '../src/components/home-view.tsx',
+    '../src/components/resources-view.tsx',
+    '../src/components/category-view.tsx',
+    '../src/components/information-view.tsx',
+    '../src/app/(frontend)/[[...home]]/page.tsx',
+    '../src/app/(frontend)/catalog/[slot]/page.tsx',
     '../src/app/(frontend)/resources/[category]/page.tsx',
-    '../src/app/(frontend)/[info]/page.tsx',
+    '../src/app/(frontend)/resources/[category]/[article]/page.tsx',
     '../src/app/(frontend)/not-found.tsx',
   ];
   for (const relativePath of frontendFiles) {

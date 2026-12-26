@@ -17,21 +17,29 @@ const nextConfig: NextConfig = {
     const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
     const edgeCache = [
       { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
-      { key: 'CDN-Cache-Control', value: 'public, s-maxage=300, stale-while-revalidate=604800' },
-      { key: 'Vercel-CDN-Cache-Control', value: 'public, s-maxage=300, stale-while-revalidate=604800' },
+      { key: 'CDN-Cache-Control', value: 'public, s-maxage=3600, stale-while-revalidate=604800' },
+      { key: 'Vercel-CDN-Cache-Control', value: 'public, s-maxage=3600, stale-while-revalidate=604800' },
     ];
     return [
       ...(revision && /^[a-f0-9]{40}$/.test(revision) ? [{ source: '/:path*', headers: [{ key: 'X-Site-Revision', value: revision }] }] : []),
       ...(!isIndexingEnabled() ? [{ source: '/:path*', headers: noindex }] : [
         // Dynamic DB routes stay force-dynamic so builds never query Postgres before migrations finish and redirects/expiries stay exact; cache them at Vercel's edge with a 7-day SWR window so crawlers get fast hits and ETag/304 support.
         ...['/', '/resources', '/resources/:category', '/resources/:category/:article', '/sitemap.xml', '/feed.xml'].map((source) => ({ source, headers: edgeCache })),
-        ...['/admin/:path*', '/api/:path*', '/preview/:path*', '/styleguide'].map((source) => ({ source, headers: noindex })),
+        ...['/admin/:path*', '/api/:path*', '/preview/:path*', '/styleguide', '/catalog/:path*'].map((source) => ({ source, headers: noindex })),
         { source: '/:path*', has: [{ type: 'host' as const, value: '.*\\.vercel\\.app' }], headers: noindex },
       ]),
     ];
   },
+  async rewrites() {
+    // Route `/resources` to an on-demand ISR dynamic slot so `next build` never queries Postgres while `/resources` emits ETag and 304.
+    return [{ source: '/resources', destination: '/catalog/index' }];
+  },
   async redirects() {
     return [{
+      source: '/catalog/:path*',
+      destination: '/resources',
+      permanent: true,
+    }, {
       source: '/resources/ai-subscriptions',
       destination: '/resources/u-cards',
       permanent: true,

@@ -19,8 +19,11 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def read(url, method="GET"):
-    request = Request(url, method=method, headers={"User-Agent": "Googlebot/2.1 (+http://www.google.com/bot.html)"})
+def read(url, method="GET", extra_headers=None):
+    hdrs = {"User-Agent": "Googlebot/2.1 (+http://www.google.com/bot.html)"}
+    if extra_headers:
+        hdrs.update(extra_headers)
+    request = Request(url, method=method, headers=hdrs)
     try:
         response = build_opener(NoRedirect).open(request, timeout=45)
     except HTTPError as error:
@@ -208,10 +211,14 @@ def main():
             article = schemas.get("BlogPosting", {})
             require(bool(article) and article.get("headline") == page.headings[0], f"{path}: article headline matches visible content")
             require(article.get("author", {}).get("name") == "Mason" and bool(article.get("author", {}).get("url")), f"{path}: article author")
+            published = article.get("datePublished")
+            require(bool(published) and published in page.times, f"{path}: visible article publish date")
+            require(page.meta.get("article:published_time") == [published], f"{path}: article publish date agrees with OG")
             modified = article.get("dateModified")
             require(bool(modified) and modified in page.times, f"{path}: visible article update date")
             require(page.meta.get("article:modified_time") == [modified], f"{path}: article date agrees with OG")
-            require(bool(article.get("image")), f"{path}: article image")
+            images = article.get("image")
+            require(isinstance(images, list) and bool(images) and all(isinstance(img, dict) and img.get("@type") == "ImageObject" and bool(img.get("url")) for img in images), f"{path}: article ImageObject structured data")
             if not args.noindex and canonical_base + path in sitemap:
                 entry = sitemap[canonical_base + path]
                 require(entry.findtext("s:lastmod", namespaces=ns) == modified, f"{path}: lastmod agrees with article")
@@ -252,6 +259,16 @@ def main():
                 require(not robots_noindex(headers), f"Image blocks indexing: {url}")
                 if "/media/" in urlsplit(url).path:
                     warn("max-age=" in headers.get("cache-control", "").lower(), f"Media image missing Cache-Control: {url}")
+        sample_cat = next((p for p in sorted(pages) if p.count("/") == 2 and p.startswith("/resources/")), None)
+        etag_targets = ["/", "/resources", "/about", "/sitemap.xml", "/feed.xml"] + ([sample_cat] if sample_cat else [])
+        for target in etag_targets:
+            st1, h1, _ = read(base + target)
+            etag = h1.get("etag")
+            require(st1 == 200 and bool(etag), f"{target}: emits ETag header")
+            if etag:
+                st2, _, _ = read(base + target, extra_headers={"If-None-Match": etag})
+                require(st2 in (200, 304) and (st2 == 304 or target not in ("/about", "/sitemap.xml", "/feed.xml")), f"{target}: conditional ETag validation ({st2})")
+                warn(st2 == 304, f"{target}: conditional request returned {st2} instead of 304")
         for source, target in (("/resources/ai-subscriptions", "/resources/u-cards"), ("/resources/ai-subscriptions/bybit-eu", "/resources/u-cards/bybit-eu")):
             status, headers, _ = read(base + source)
             require(status in (301, 308) and urljoin(base, headers.get("location", "")) == base + target, f"Permanent legacy redirect: {source}")

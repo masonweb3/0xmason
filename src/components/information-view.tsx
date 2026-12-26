@@ -3,26 +3,16 @@ import { notFound } from 'next/navigation';
 import { ArticleMarkdown } from '@/components/article-markdown';
 import { Link } from '@/components/site-link';
 import { StructuredData } from '@/components/structured-data';
-import { INFORMATION_UPDATED_AT, informationPage, informationPages } from '@/lib/information';
+import { INFORMATION_UPDATED_AT, informationPage } from '@/lib/information';
 import { author, breadcrumbs, pageMetadata } from '@/lib/site';
 
-type Props = { params: Promise<{ info: string }> };
-
-export const dynamic = 'force-static';
-
-export function generateStaticParams() {
-  return Object.keys(informationPages).map((info) => ({ info }));
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { info } = await params;
+export function informationMetadata(info: string): Metadata {
   const page = informationPage(info);
   if (!page) notFound();
   return pageMetadata({ title: page.title, description: page.description, path: `/${info}` });
 }
 
-export default async function InformationPage({ params }: Props) {
-  const { info } = await params;
+export function InformationView({ info }: { info: string }) {
   const page = informationPage(info);
   if (!page) notFound();
   return <main id="main-content" className="article-page information-page">
