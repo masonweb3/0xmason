@@ -25,6 +25,22 @@ export function isCDNVideo(url: string): boolean {
   return isCDNImage(url) && new URL(url).pathname.endsWith('.mp4');
 }
 
+const VIDEO_DIMENSIONS: Record<string, { width: number; height: number }> = {
+  '/video/2026-10-02_surge_home_auto_suspend_v2.b220002d136afe97.mp4': { width: 604, height: 410 },
+  '/video/2026-09-26_tello_esim_stash_off_v2.1cbeb8a24d67662c.mp4': { width: 940, height: 700 },
+  '/video/2026-09-24_opus55_vs_astra_r3_left-claude_right-codex_labeled.b516b39d3b12b759.mp4': { width: 1920, height: 720 },
+  '/video/2026-09-24_opus55_vs_astra_r3_claude_sound_labeled.2d3b94b8fa24cd49.mp4': { width: 1440, height: 960 },
+  '/video/2026-09-24_opus55_vs_astra_r3_codex_sound_labeled.81efee89b65afbc6.mp4': { width: 1440, height: 960 },
+};
+
+export function videoMetadata(url: string): { width?: number; height?: number } {
+  try {
+    return VIDEO_DIMENSIONS[new URL(url).pathname] || {};
+  } catch {
+    return {};
+  }
+}
+
 export function cdnUrl(key: string) {
   const segments = key.split('/');
   if (segments.some((segment) => !segment || segment === '.' || segment === '..' || /[\\\x00-\x1f]/.test(segment))) {

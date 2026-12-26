@@ -37,6 +37,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`} data-scroll-behavior="smooth">
+      <head>
+        <link rel="preconnect" href="https://cdn.0xmason.com" crossOrigin="" />
+      </head>
       <body>
         <ThemeProvider>
           <a href="#main-content" className="skip-link">跳到正文</a>

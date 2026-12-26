@@ -1,8 +1,51 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { articleMediaReferences, parseArticleContent, headingId } from '../src/lib/article-content';
-import { cdnUrl, isWebPImage, mediaUrl } from '../src/lib/cdn';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ArticleMarkdown } from '../src/components/article-markdown';
+import { articleMediaReferences, createHeadingSlugger, extractBodyImageSources, parseArticleContent, headingId } from '../src/lib/article-content';
+import { cdnUrl, isWebPImage, mediaUrl, videoMetadata } from '../src/lib/cdn';
 import { validateHTTPS, validateSlug } from '../src/cms/access';
+
+test('heading slugger extracts plain text from formatted headings, deduplicates collisions, and matches rendered H2/H3 anchors', () => {
+  const source = [
+    '# 示例标题',
+    '',
+    '![封面](cover.png)',
+    '',
+    '## 1. 为什么选 **Wise** 与 `iFAST`？',
+    '',
+    '### 常见问题',
+    '',
+    '## 常见问题',
+    '',
+    '```bash',
+    '## 代码块里的注释不应生成目录',
+    '```',
+  ].join('\n');
+  const parsed = parseArticleContent(source);
+  assert.deepEqual(parsed.headings, [
+    { title: '1. 为什么选 Wise 与 iFAST？', id: '1-为什么选-wise-与-ifast' },
+    { title: '常见问题', id: '常见问题-2' },
+  ]);
+  const html = renderToStaticMarkup(createElement(ArticleMarkdown, { content: parsed.body, images: {} }));
+  assert.match(html, /<h2 id="1-为什么选-wise-与-ifast">/);
+  assert.match(html, /<h3 id="常见问题">常见问题<\/h3>/);
+  assert.match(html, /<h2 id="常见问题-2">常见问题<\/h2>/);
+  assert.doesNotMatch(html, /object-object/);
+
+  const slugger = createHeadingSlugger(['main-content']);
+  assert.equal(slugger('main-content'), 'main-content-2');
+});
+
+test('extractBodyImageSources skips stripped header cover and preserves inline + reference image order', () => {
+  const md = '# 标题\n\n![封面](https://cdn.0xmason.com/media/cover.webp)\n\n正文 ![图一](https://cdn.0xmason.com/media/step1.webp) 与 ![图二][ref2]\n\n[ref2]: https://cdn.0xmason.com/media/step2.webp\n';
+  assert.deepEqual(extractBodyImageSources(md), [
+    'https://cdn.0xmason.com/media/step1.webp',
+    'https://cdn.0xmason.com/media/step2.webp',
+  ]);
+  assert.deepEqual(videoMetadata('https://cdn.0xmason.com/video/2026-10-02_surge_home_auto_suspend_v2.b220002d136afe97.mp4'), { width: 604, height: 410 });
+});
 
 test('article media lookup selects mapped IDs and direct CDN filenames without loading the library', () => {
   assert.deepEqual(articleMediaReferences('![direct](https://cdn.0xmason.com/media/a%20b.webp)\n![reference][photo]\n\n[photo]: https://cdn.0xmason.com/media/c.webp\n\n![invalid](https://cdn.0xmason.com/media/%XX.webp)\n![parentheses](<https://cdn.0xmason.com/media/a(b).webp>)', { old: { mediaId: 12 }, duplicate: { mediaId: 12 }, legacy: {}, invalid: { mediaId: -1 } }), { ids: [12], filenames: ['a b.webp', 'c.webp', 'a(b).webp'] });

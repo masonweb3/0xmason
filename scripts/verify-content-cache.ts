@@ -64,7 +64,7 @@ try {
   for (const image of media.rows) assert.ok(html.includes(`https://cdn.0xmason.com/media/${image.filename}`), 'Mapped and direct images render');
   assert.ok(!html.includes('请先添加到媒体库'));
   for (const listing of ['/', '/resources', '/resources/global-accounts', '/feed.xml']) await page(listing, 'Cache initial title');
-  for (const target of ['/', '/resources', '/resources/global-accounts']) {
+  for (const target of ['/', '/resources', '/resources/global-accounts', path]) {
     const first = await fetch(`${base}${target}`, { signal: AbortSignal.timeout(30_000) });
     assert.equal(first.status, 200, `${target} initial 200`);
     const etag = first.headers.get('etag');

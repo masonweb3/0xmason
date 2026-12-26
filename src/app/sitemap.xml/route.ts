@@ -49,7 +49,7 @@ export async function GET(request: Request) {
     ...resources.filter((article) => article.status === 'ready').map((article) => ({
       url: absoluteUrl(resourceHref(article)),
       lastModified: article.updatedAt,
-      images: [...new Set([article.shareImage.src, ...(article.cover ? [article.cover.src] : [])])],
+      images: [...new Set([article.shareImage.src, ...(article.cover ? [article.cover.src] : []), ...(article.inlineImages || [])])],
     })),
   ];
 

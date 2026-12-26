@@ -1,7 +1,7 @@
 export const informationPages = {
   about: {
     title: '关于 Mason',
-    description: '了解 Mason、0xmason.com 的内容方向、实测方法与推荐链接披露方式',
+    description: '了解 Mason（0xmason.com）的实测背景与内容范围：涵盖香港与海外银行开户、港美股券商出入金、全球多币种账户、U 卡跨境支付、海外 eSIM 保号及推荐链接披露原则。',
     body: `我是 Mason，前产品经理，现在全职开发 AI 产品。我把跨境银行账户、U 卡、港美股券商、海外 eSIM、AI 测评和网络工具的实操记录整理在这里，也分享自己做的独立工具。
 
 ## 这里记录什么
@@ -32,7 +32,7 @@ export const informationPages = {
   },
   contact: {
     title: '联系 Mason',
-    description: '通过 Mason 的公开账号反馈文章错误、网站问题、合作与隐私请求',
+    description: '通过 X（@0xmason）或 GitHub Issues 联系 Mason：反馈开户教程勘误、费率变动、失效链接、网站技术故障、合作沟通，以及内容权利与隐私数据请求。',
     body: `文章更正、合作和隐私相关问题，可以通过 [𝕏：@0xmason](https://x.com/0xmason) 联系我。
 
 ## 反馈文章或网站问题
@@ -51,7 +51,7 @@ GitHub issue 是公开的。请不要在反馈中贴护照、完整卡号、验�
   },
   privacy: {
     title: '隐私政策',
-    description: '0xmason.com 的访问数据、浏览器存储、推荐链接、第三方服务与广告隐私说明',
+    description: '0xmason.com 隐私政策：说明访问日志、Vercel 与 Cloudflare 托管节点、浏览器本地主题存储、推广链接归因机制，以及第三方外部服务与广告 Cookie 的隐私规则。',
     body: `本页说明由 Mason 维护的 0xmason.com 如何处理访问数据。CheckIP 的检测功能另适用其[隐私政策](https://checkip.0xmason.com/privacy)。
 
 ## 访问和托管
@@ -82,7 +82,7 @@ GitHub issue 是公开的。请不要在反馈中贴护照、完整卡号、验�
   },
   terms: {
     title: '使用说明与披露',
-    description: '阅读本站实践记录、推荐链接、费用信息、第三方内容与开源代码的使用说明',
+    description: '0xmason.com 使用说明与风险披露：涵盖跨境银行开户、券商出入金与加密支付实测记录的时效边界、非投资与税务建议声明、推广返佣披露，以及原创图文与开源代码许可规则。',
     body: `0xmason.com 提供个人实践记录和工具入口。访问和使用第三方产品时，以对应服务商的当前条款与实际页面为准。
 
 ## 如何理解文章里的结果

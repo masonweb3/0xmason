@@ -31,8 +31,16 @@ export const site = {
 
 // One author entity for every page; its url is the about page, as Google recommends for article authors.
 export const author = {
-  "@type": "Person", "@id": `${site.url}/#person`, name: site.name, alternateName: "0xmason", url: `${site.url}/about`,
-  image: assetUrl('images/avatar.png'), description: "前产品经理，现在全职开发 AI 产品", sameAs: [site.social, "https://github.com/masonweb3"],
+  "@type": "Person",
+  "@id": `${site.url}/#person`,
+  name: site.name,
+  alternateName: "0xmason",
+  url: `${site.url}/about`,
+  image: assetUrl('images/avatar.png'),
+  jobTitle: "AI 产品独立开发者",
+  description: "前产品经理，现全职开发 AI 产品；长期实测并记录香港与海外银行开户、港美股券商出入金、全球多币种账户、U 卡跨境支付及海外 eSIM 保号。",
+  knowsAbout: ["海外银行开户", "港美股券商", "跨境汇款与全球账户", "U 卡与跨境支付", "CRS 税务合规", "海外 eSIM 保号", "AI 产品开发"],
+  sameAs: [site.social, "https://github.com/masonweb3"],
 };
 
 // Launch requires both the production environment and an explicit indexing opt-in.
@@ -100,9 +108,11 @@ export function pageMetadata({ title, description, path, image = site.image, ind
 }
 
 export function breadcrumbs(items: { name: string; path: string }[]) {
+  const currentPath = items[items.length - 1]?.path || "/";
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": `${absoluteUrl(currentPath)}#breadcrumb`,
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem", position: index + 1, name: item.name, item: absoluteUrl(item.path),
     })),

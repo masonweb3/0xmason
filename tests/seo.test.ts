@@ -95,6 +95,10 @@ test('author metadata aligns with /about and collection schema lists canonical i
   assert.deepEqual((meta.openGraph as { authors?: string[] }).authors, [`${site.url}/about`]);
   assert.equal(site.social, 'https://x.com/0xmason');
   assert.ok(author.sameAs.includes('https://x.com/0xmason'));
+  assert.ok(Array.isArray(author.knowsAbout) && author.knowsAbout.includes('海外银行开户') && author.knowsAbout.includes('港美股券商'));
+  for (const page of Object.values(informationPages)) {
+    assert.ok(page.description.length >= 60 && page.description.length <= 120, `information description length: ${page.title} (${page.description.length})`);
+  }
   assert.equal((meta.twitter as { site?: string; creator?: string }).site, '@0xmason');
   assert.equal((meta.twitter as { site?: string; creator?: string }).creator, '@0xmason');
   assert.match(informationPages.contact.body, /https:\/\/x\.com\/0xmason/);
