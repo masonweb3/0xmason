@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.0xmason.com', pathname: '/**' }],
   },
   turbopack: { root: process.cwd() },
+  experimental: {
+    optimizePackageImports: ['@phosphor-icons/react'],
+  },
   async headers() {
     const revision = process.env.VERCEL_GIT_COMMIT_SHA;
     const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
@@ -23,7 +26,7 @@ const nextConfig: NextConfig = {
     return [
       ...(revision && /^[a-f0-9]{40}$/.test(revision) ? [{ source: '/:path*', headers: [{ key: 'X-Site-Revision', value: revision }] }] : []),
       ...(!isIndexingEnabled() ? [{ source: '/:path*', headers: noindex }] : [
-        // Dynamic DB routes stay force-dynamic so builds never query Postgres before migrations finish and redirects/expiries stay exact; cache them at Vercel's edge with a 7-day SWR window so crawlers get fast hits and ETag/304 support.
+        // Edge cache headers pair with on-demand ISR and XML route handlers with a 7-day SWR window so crawlers get fast hits and ETag/304 support.
         ...['/', '/resources', '/resources/:category', '/resources/:category/:article', '/sitemap.xml', '/feed.xml'].map((source) => ({ source, headers: edgeCache })),
         ...['/admin/:path*', '/api/:path*', '/preview/:path*', '/styleguide', '/catalog/:path*'].map((source) => ({ source, headers: noindex })),
         { source: '/:path*', has: [{ type: 'host' as const, value: '.*\\.vercel\\.app' }], headers: noindex },
@@ -42,14 +45,6 @@ const nextConfig: NextConfig = {
     }, {
       source: '/resources/ai-subscriptions',
       destination: '/resources/u-cards',
-      permanent: true,
-    }, {
-      source: '/resources/ai-subscriptions/bybit-eu',
-      destination: '/resources/u-cards/bybit-eu',
-      permanent: true,
-    }, {
-      source: '/resources/ai-subscriptions/:path*',
-      destination: '/resources/global-accounts/:path*',
       permanent: true,
     }, ...Object.entries(assets).map(([path, asset]) => ({
       source: `/${path}`,

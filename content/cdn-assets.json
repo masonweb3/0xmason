@@ -1527,5 +1527,185 @@
     "variants": [],
     "sourceSha256": "836a46a41b17c1b95c3737c7c8474ec1640231e080a8ae33fff6fb37a5abd3ae",
     "compressionVersion": "webp-1"
+  },
+  "images/videos/surge-home-auto-suspend.png": {
+    "key": "site/images/videos/surge-home-auto-suspend.5dd8fd6124f62bb0-604w.webp",
+    "sha256": "5dd8fd6124f62bb0c2a0b1a53cf440ff9e5d1d2c4cf6185a2bdd8e9b76430b06",
+    "bytes": 11408,
+    "contentType": "image/webp",
+    "width": 604,
+    "height": 410,
+    "variants": [
+      {
+        "key": "site/images/videos/surge-home-auto-suspend.e4cd557727517647-320w.webp",
+        "sha256": "e4cd5577275176479a9bf70d99864d73eaa26682b5e9d9920cbee8ffae54e408",
+        "bytes": 5300,
+        "contentType": "image/webp",
+        "width": 320,
+        "height": 217
+      }
+    ],
+    "sourceSha256": "ebcf7ee21c7ae96f04e4268a4751487ecd521f5299eb7ee874ed1dce2ebefe2c",
+    "compressionVersion": "webp-1"
+  },
+  "images/videos/tello-esim-stash-off.png": {
+    "key": "site/images/videos/tello-esim-stash-off.0d04d265e2d93cbf-940w.webp",
+    "sha256": "0d04d265e2d93cbf9e5092f2796df2eaa50b540ecb0578954148ca8534a727c2",
+    "bytes": 19660,
+    "contentType": "image/webp",
+    "width": 940,
+    "height": 700,
+    "variants": [
+      {
+        "key": "site/images/videos/tello-esim-stash-off.4c48796db2ef4d91-320w.webp",
+        "sha256": "4c48796db2ef4d91e24c151bdac0efa68b1f6fd0fa782865e75a73c97d7b21d9",
+        "bytes": 5712,
+        "contentType": "image/webp",
+        "width": 320,
+        "height": 238
+      },
+      {
+        "key": "site/images/videos/tello-esim-stash-off.7c80df574840205c-640w.webp",
+        "sha256": "7c80df574840205cacef6b901ff55156df5e9cc6e98dea2b146d12cbe1599aad",
+        "bytes": 12916,
+        "contentType": "image/webp",
+        "width": 640,
+        "height": 477
+      }
+    ],
+    "sourceSha256": "4dab72e8ebc11e844ed8cb34b655d98bc3d8b9eb73f8c07b7da632abf605c8e3",
+    "compressionVersion": "webp-1"
+  },
+  "images/videos/opus55-vs-astra-side-by-side.png": {
+    "key": "site/images/videos/opus55-vs-astra-side-by-side.d36ef077d970f369-1920w.webp",
+    "sha256": "d36ef077d970f36922ae7e8ae4620a876e76454d204d614b7e1e18b3d721a145",
+    "bytes": 152886,
+    "contentType": "image/webp",
+    "width": 1920,
+    "height": 720,
+    "variants": [
+      {
+        "key": "site/images/videos/opus55-vs-astra-side-by-side.eb3973c43a000573-320w.webp",
+        "sha256": "eb3973c43a00057379d6dff09cf37596b66dadaccb0e548a69246f97378cf53c",
+        "bytes": 5742,
+        "contentType": "image/webp",
+        "width": 320,
+        "height": 120
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-side-by-side.69d81e59aae2d46f-640w.webp",
+        "sha256": "69d81e59aae2d46f7e3d945a6dae77f2c8d7f934053fe5b398d99175299ff319",
+        "bytes": 21956,
+        "contentType": "image/webp",
+        "width": 640,
+        "height": 240
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-side-by-side.080fc3d0b28efb74-960w.webp",
+        "sha256": "080fc3d0b28efb74d457b512c3b48958602792070c06493389b54589bc567fc6",
+        "bytes": 48052,
+        "contentType": "image/webp",
+        "width": 960,
+        "height": 360
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-side-by-side.5bac0764db4991fa-1280w.webp",
+        "sha256": "5bac0764db4991faa1f809f4b0b8c80289d459a3048e794cacc56107f990ff19",
+        "bytes": 79948,
+        "contentType": "image/webp",
+        "width": 1280,
+        "height": 480
+      }
+    ],
+    "sourceSha256": "8af988cf57d3b638777af1c41d9472f717c1c67f776968b52648233e22829d84",
+    "compressionVersion": "webp-1"
+  },
+  "images/videos/opus55-vs-astra-claude.png": {
+    "key": "site/images/videos/opus55-vs-astra-claude.37a6d86f8ba6f0d0-1440w.webp",
+    "sha256": "37a6d86f8ba6f0d076c1f7f7d2a20485751e69a60f068b0040871e26d189d59d",
+    "bytes": 146462,
+    "contentType": "image/webp",
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      {
+        "key": "site/images/videos/opus55-vs-astra-claude.c195a1c2b13a0815-320w.webp",
+        "sha256": "c195a1c2b13a08157e600d68ea1cb522d3c109e0a08e73f096deb881087a3b43",
+        "bytes": 9490,
+        "contentType": "image/webp",
+        "width": 320,
+        "height": 213
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-claude.da2c9053ca1c56f7-640w.webp",
+        "sha256": "da2c9053ca1c56f7564f8753f56ed6d3787b27b73eb594809690bdedcc7fa4ce",
+        "bytes": 38264,
+        "contentType": "image/webp",
+        "width": 640,
+        "height": 427
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-claude.ead6711d5b5d979f-960w.webp",
+        "sha256": "ead6711d5b5d979f459f6db7997a89747da720761187e24e570f4f47e54a5374",
+        "bytes": 78678,
+        "contentType": "image/webp",
+        "width": 960,
+        "height": 640
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-claude.fffce1594d0bc7ba-1280w.webp",
+        "sha256": "fffce1594d0bc7ba59d323a7205de2269b4e7a26fb371f0c8fca3b172d84cb98",
+        "bytes": 122082,
+        "contentType": "image/webp",
+        "width": 1280,
+        "height": 853
+      }
+    ],
+    "sourceSha256": "28e4b935f49a5298831c8698c95448c00ffb0dfb48165166580246398c71b4e3",
+    "compressionVersion": "webp-1"
+  },
+  "images/videos/opus55-vs-astra-codex.png": {
+    "key": "site/images/videos/opus55-vs-astra-codex.3f59b76f393a45ff-1440w.webp",
+    "sha256": "3f59b76f393a45ffcadb988db14faa24b74f867f5807e98bfde48b66c76afb02",
+    "bytes": 137588,
+    "contentType": "image/webp",
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      {
+        "key": "site/images/videos/opus55-vs-astra-codex.c89b50402774373f-320w.webp",
+        "sha256": "c89b50402774373ffa7c6c064b08120392407db6e57e4ae82a026533c1c5869e",
+        "bytes": 10798,
+        "contentType": "image/webp",
+        "width": 320,
+        "height": 213
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-codex.729ba3358e672e46-640w.webp",
+        "sha256": "729ba3358e672e465509f0fa3a4ada8ff764d0704705fdf81f553851fe0d5e28",
+        "bytes": 41750,
+        "contentType": "image/webp",
+        "width": 640,
+        "height": 427
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-codex.e3df0031127e4bc4-960w.webp",
+        "sha256": "e3df0031127e4bc4176db70f73132de32e21011ee047b42d5cc1d35f4caab260",
+        "bytes": 79194,
+        "contentType": "image/webp",
+        "width": 960,
+        "height": 640
+      },
+      {
+        "key": "site/images/videos/opus55-vs-astra-codex.732381913eb366da-1280w.webp",
+        "sha256": "732381913eb366dafcc0f3d633f308509f1c274e50d9504562dd3bfb4b8c8d30",
+        "bytes": 118972,
+        "contentType": "image/webp",
+        "width": 1280,
+        "height": 853
+      }
+    ],
+    "sourceSha256": "3a6a7c93c815fc5176b517a99db543e73ac32c2c6b85b3bd9a92ced0a7229574",
+    "compressionVersion": "webp-1"
   }
 }

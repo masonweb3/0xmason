@@ -9,7 +9,8 @@ import { absoluteUrl, author, breadcrumbs, pageMetadata, site } from '@/lib/site
 export function informationMetadata(info: string): Metadata {
   const page = informationPage(info);
   if (!page) notFound();
-  return pageMetadata({ title: page.title, description: page.description, path: `/${info}` });
+  const title = 'seoTitle' in page && page.seoTitle ? page.seoTitle : page.title;
+  return pageMetadata({ title, description: page.description, path: `/${info}` });
 }
 
 export function InformationView({ info }: { info: string }) {

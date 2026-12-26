@@ -1,13 +1,19 @@
 import { CDNImage as Image } from './cdn-image';
 import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react';
 import type { Article, Media } from '@/payload-types';
-import { headingId } from '@/lib/article-content';
+import { createHeadingSlugger, headingId, type ArticleHeading } from '@/lib/article-content';
 import { mediaImage } from '@/lib/cdn';
 
 type TextNode = { text?: string; children?: TextNode[]; type?: string; tag?: string };
 export function nodeText(node: TextNode): string { return node.text || node.children?.map(nodeText).join('') || ''; }
-export function richTextHeadings(body: Article['body']) {
-  return body?.root.children.filter((node) => node.type === 'heading' && node.tag === 'h2').map((node) => ({ title: nodeText(node), id: headingId(nodeText(node)) })) || [];
+export function richTextHeadings(body: Article['body']): ArticleHeading[] {
+  const slugger = createHeadingSlugger();
+  return body?.root.children
+    .filter((node) => node.type === 'heading' && (node.tag === 'h2' || node.tag === 'h3'))
+    .flatMap((node) => {
+      const title = nodeText(node).trim();
+      return title ? [{ title, id: slugger(title), level: node.tag === 'h3' ? 3 as const : 2 as const }] : [];
+    }) || [];
 }
 const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,

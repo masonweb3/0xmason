@@ -47,10 +47,11 @@ test('placeholder/credential detection and external rel helpers protect editoria
 
 test('CDN mp4 embeds render as videos; other sources stay images', () => {
   const html = renderToStaticMarkup(createElement(ArticleMarkdown, {
-    content: '![并排版](https://cdn.0xmason.com/media/video/a.mp4)\n\n![外站](https://other.example/a.mp4)',
+    content: '![并排版](https://cdn.0xmason.com/media/video/a.mp4)\n\n![已知录屏](https://cdn.0xmason.com/video/2026-10-02_surge_home_auto_suspend_v2.b220002d136afe97.mp4)\n\n![外站](https://other.example/a.mp4)',
     images: {},
   }));
   assert.match(html, /<video src="https:\/\/cdn\.0xmason\.com\/media\/video\/a\.mp4#t=0\.1" controls="" playsInline="" preload="none" aria-label="并排版"><\/video><figcaption>并排版<\/figcaption>/);
+  assert.match(html, /poster="https:\/\/cdn\.0xmason\.com\/site\/images\/videos\/surge-home-auto-suspend\.[a-f0-9]+-604w\.webp"/);
   assert.doesNotMatch(html, /other\.example[^"]*"[^>]*controls/);
 });
 

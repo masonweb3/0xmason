@@ -1,6 +1,7 @@
 export const informationPages = {
   about: {
     title: '关于 Mason',
+    seoTitle: '关于 Mason：海外银行、港美股与 eSIM 实测作者',
     description: '了解 Mason（0xmason.com）的实测背景与内容范围：涵盖香港与海外银行开户、港美股券商出入金、全球多币种账户、U 卡跨境支付、海外 eSIM 保号及推荐链接披露原则。',
     body: `我是 Mason，前产品经理，现在全职开发 AI 产品。我把跨境银行账户、U 卡、港美股券商、海外 eSIM、AI 测评和网络工具的实操记录整理在这里，也分享自己做的独立工具。
 
@@ -32,6 +33,7 @@ export const informationPages = {
   },
   contact: {
     title: '联系 Mason',
+    seoTitle: '联系 Mason：开户教程勘误、合作与反馈',
     description: '通过 X（@0xmason）或 GitHub Issues 联系 Mason：反馈开户教程勘误、费率变动、失效链接、网站技术故障、合作沟通，以及内容权利与隐私数据请求。',
     body: `文章更正、合作和隐私相关问题，可以通过 [𝕏：@0xmason](https://x.com/0xmason) 联系我。
 

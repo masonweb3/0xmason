@@ -4,27 +4,44 @@ import { getPayload, type Where } from 'payload';
 import config from '@payload-config';
 import type { Article, Category as CMSCategory, AffiliateLink, User } from '@/payload-types';
 import { published } from '@/cms/access';
-import { assetUrl, assetMetadata, isCDNImage, isWebPImage, mediaImage, mediaUrl, type ArticleImage } from './cdn';
+import { assetUrl, assetMetadata, isCDNImage, isWebPImage, mediaImage, mediaUrl, videoMetadata, type ArticleImage, type VideoMeta } from './cdn';
 import { heroBrands, type HeroBrand } from './brands';
 import { publicContentCache } from '@/cms/content-cache';
-import { articleMediaReferences, extractBodyImageSources, parseArticleContent } from './article-content';
+import { articleMediaReferences, extractBodyImageSources, extractBodyVideos, parseArticleContent } from './article-content';
 import { nodeText } from '@/components/article-richtext';
 
 export type CategorySlug = CMSCategory['slug'];
 export type Category = Pick<CMSCategory, 'slug' | 'title' | 'summary' | 'description'>;
 export type { ArticleImage } from './cdn';
+export type ArticleVideo = VideoMeta & { src: string; title: string };
 export type PublicAffiliate = Pick<AffiliateLink, 'id' | 'name' | 'url' | 'label' | 'code' | 'active' | 'expiresAt'> & { available: boolean };
 export type Resource = {
   id: number; slug: string; category: CategorySlug; title: string; summary: string;
   seoTitle: string; seoDescription: string; status: 'ready'; recordedAt: string; publishedAt: string; updatedAt: string;
-  cover?: ArticleImage; shareImage: { src: string; width?: number; height?: number }; inlineImages?: string[]; bodyFormat: Article['bodyFormat']; markdown: string;
+  cover?: ArticleImage; shareImage: { src: string; width?: number; height?: number }; inlineImages?: string[]; videos?: ArticleVideo[]; bodyFormat: Article['bodyFormat']; markdown: string;
   body: Article['body']; images: Record<string, ArticleImage>; hasAffiliate: boolean; affiliateLinks: PublicAffiliate[];
 };
-export type ResourceSummary = Pick<Resource, 'id' | 'slug' | 'category' | 'title' | 'summary' | 'seoTitle' | 'seoDescription' | 'status' | 'recordedAt' | 'publishedAt' | 'updatedAt' | 'cover' | 'shareImage' | 'inlineImages'>;
+export type ResourceSummary = Pick<Resource, 'id' | 'slug' | 'category' | 'title' | 'summary' | 'seoTitle' | 'seoDescription' | 'status' | 'recordedAt' | 'publishedAt' | 'updatedAt' | 'cover' | 'shareImage' | 'inlineImages' | 'videos'>;
 const summarySelect = { slug: true, category: true, title: true, summary: true, seoTitle: true, seoDescription: true, recordedAt: true, publishedAt: true, createdAt: true, updatedAt: true, cover: true, shareImage: true, legacyShareImage: true } as const;
 type SummaryArticle = Pick<Article, 'id' | keyof typeof summarySelect>;
 
-function resourceSummary(article: SummaryArticle, inlineImages?: string[]): ResourceSummary | undefined {
+export function resolveArticleVideos(markdown: string): ArticleVideo[] {
+  return extractBodyVideos(markdown).flatMap(({ src, title }) => {
+    const meta = videoMetadata(src);
+    if (!meta.poster || !meta.width || !meta.height || !meta.durationSeconds || !meta.durationIso) return [];
+    return [{
+      src,
+      title,
+      poster: meta.poster,
+      width: meta.width,
+      height: meta.height,
+      durationSeconds: meta.durationSeconds,
+      durationIso: meta.durationIso,
+    }];
+  });
+}
+
+function resourceSummary(article: SummaryArticle, inlineImages?: string[], videos?: ArticleVideo[]): ResourceSummary | undefined {
   if (typeof article.category !== 'object') return;
   const legacyImage = article.legacyShareImage && isCDNImage(article.legacyShareImage) ? article.legacyShareImage : undefined;
   const fallbackImage = assetUrl('images/social/mason.png');
@@ -34,6 +51,7 @@ function resourceSummary(article: SummaryArticle, inlineImages?: string[]): Reso
     status: 'ready', recordedAt: article.recordedAt || '', publishedAt: article.publishedAt || article.createdAt || article.updatedAt, updatedAt: article.updatedAt, cover: mediaImage(article.cover),
     shareImage: mediaImage(article.shareImage) || (legacyImage ? { src: legacyImage, ...assetMetadata(legacyImage) } : undefined) || mediaImage(article.cover) || { src: fallbackImage, ...assetMetadata(fallbackImage) },
     ...(inlineImages?.length ? { inlineImages } : {}),
+    ...(videos?.length ? { videos } : {}),
   };
 }
 
@@ -42,7 +60,7 @@ export const getCategories = cache(unstable_cache(async (): Promise<Category[]> 
   const payload = await cms();
   const result = await payload.find({ collection: 'categories', sort: 'sortOrder', pagination: false, depth: 0, overrideAccess: false });
   return result.docs.map(({ slug, title, summary, description }) => ({ slug, title, summary, description }));
-}, ['0xmason-categories-v2'], publicContentCache));
+}, ['0xmason-categories-v3'], publicContentCache));
 
 async function mapArticles(documents: Article[]): Promise<Resource[]> {
   if (!documents.length) return [];
@@ -63,7 +81,8 @@ async function mapArticles(documents: Article[]): Promise<Resource[]> {
     if (image) { imageMap[image.src] = image; imagesByID.set(item.id, image); }
   }
   return documents.flatMap((article) => {
-    const summary = resourceSummary(article);
+    const videos = article.bodyFormat === 'markdown' ? resolveArticleVideos(article.markdown || '') : [];
+    const summary = resourceSummary(article, undefined, videos);
     if (!summary) return [];
     const savedImages = article.sourceImageMap && typeof article.sourceImageMap === 'object' && !Array.isArray(article.sourceImageMap) ? article.sourceImageMap as Record<string, ArticleImage> : {};
     const sourceImages = Object.fromEntries(Object.entries(savedImages).map(([name, image]) => [name, image?.mediaId ? imagesByID.get(image.mediaId) : image] as const).filter(([, image]) => image && isCDNImage(image.src))) as Record<string, ArticleImage>;
@@ -106,14 +125,15 @@ export const getResources = cache(unstable_cache(async (): Promise<ResourceSumma
           return resolved && isWebPImage(resolved) && (validUrls.has(resolved) || !mapped?.mediaId) ? [resolved] : [];
         }))]
       : [];
-    return resourceSummary(article, inlineImages) || [];
+    const videos = article.bodyFormat === 'markdown' ? resolveArticleVideos(article.markdown || '') : [];
+    return resourceSummary(article, inlineImages, videos) || [];
   });
-}, ['0xmason-resource-summaries-v2'], publicContentCache));
+}, ['0xmason-resource-summaries-v3'], publicContentCache));
 
 const getBrands = unstable_cache(async () => {
   const payload = await cms();
   return (await payload.find({ collection: 'brands', sort: '-createdAt', pagination: false, depth: 1, populate: { articles: { slug: true } }, overrideAccess: true })).docs;
-}, ['0xmason-brands-v2'], publicContentCache);
+}, ['0xmason-brands-v3'], publicContentCache);
 // Newest first. A failed query yields no brands so the homepage still renders between a deploy and its brands migration.
 export const getHeroBrands = cache(async (): Promise<HeroBrand[]> => {
   try {
@@ -132,16 +152,17 @@ export const getCategoryResources = cache(unstable_cache(async (category: Catego
   const payload = await cms();
   const result = await payload.find({ collection: 'articles', select: { ...summarySelect, bodyFormat: true, markdown: true, body: true }, where: { and: [published, { 'category.slug': { equals: category } }] }, draft: false, depth: 1, pagination: false, sort: '-publishedAt', overrideAccess: false, joins: false });
   return result.docs.flatMap((article) => {
-    const summary = resourceSummary(article);
+    const videos = article.bodyFormat === 'markdown' ? resolveArticleVideos(article.markdown || '') : [];
+    const summary = resourceSummary(article, undefined, videos);
     return summary ? [{ ...summary, readingMinutes: parseArticleContent(article.bodyFormat === 'markdown' ? article.markdown || '' : nodeText(article.body?.root || {})).readingMinutes }] : [];
   });
-}, ['0xmason-category-resources-v2'], publicContentCache));
+}, ['0xmason-category-resources-v3'], publicContentCache));
 
 const getPublishedResource = unstable_cache(async (slug: string) => {
   const payload = await cms();
   const result = await payload.find({ collection: 'articles', where: { and: [published, { slug: { equals: slug } }] }, draft: false, depth: 2, limit: 1, overrideAccess: false, joins: false });
   return (await mapArticles(result.docs))[0] || null;
-}, ['0xmason-resource-v2'], publicContentCache);
+}, ['0xmason-resource-v3'], publicContentCache);
 
 export const getResource = cache(async (category: string, slug: string) => {
   const resource = await getPublishedResource(slug);
@@ -155,7 +176,7 @@ export const getResource = cache(async (category: string, slug: string) => {
   }, undefined);
   if (soonestRemainingMs !== undefined) {
     const ttlSeconds = Math.max(1, Math.ceil(soonestRemainingMs / 1000));
-    await unstable_cache(async () => null, ['0xmason-affiliate-ttl-v2', slug, String(ttlSeconds)], { revalidate: ttlSeconds, tags: publicContentCache.tags })();
+    await unstable_cache(async () => null, ['0xmason-affiliate-ttl-v3', slug, String(ttlSeconds)], { revalidate: ttlSeconds, tags: publicContentCache.tags })();
   }
   // Expiry follows the clock even while the article data is cached.
   return { ...resource, affiliateLinks: resource.affiliateLinks.map((link) => ({ ...link, available: Boolean(link.active && (!link.expiresAt || Date.parse(link.expiresAt) > now)) })) };

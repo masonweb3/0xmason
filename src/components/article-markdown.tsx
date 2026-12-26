@@ -119,13 +119,15 @@ const components: Components = {
     );
   },
   img({ src, alt }) {
-    // `![说明](https://cdn.0xmason.com/….mp4)` embeds a video; #t=0.1 gives iOS a first frame.
+    // `![说明](https://cdn.0xmason.com/….mp4)` embeds a video with a static CDN WebP poster so preload="none" renders an instant preview frame.
     if (typeof src === "string" && isCDNVideo(src)) {
-      const dims = videoMetadata(src);
+      const cleanSrc = src.split('#')[0];
+      const dims = videoMetadata(cleanSrc);
       return (
         <figure className="article-figure">
           <video
-            src={`${src}#t=0.1`}
+            src={`${cleanSrc}#t=0.1`}
+            poster={dims.poster}
             width={dims.width}
             height={dims.height}
             style={dims.width && dims.height ? { aspectRatio: `${dims.width} / ${dims.height}` } : undefined}
