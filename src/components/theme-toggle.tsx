@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import { Check, Desktop, Moon, Sun } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Desktop } from "@phosphor-icons/react/dist/csr/Desktop";
+import { Moon } from "@phosphor-icons/react/dist/csr/Moon";
+import { Sun } from "@phosphor-icons/react/dist/csr/Sun";
 
 const options = [
   { value: "light", label: "浅色", icon: Sun },

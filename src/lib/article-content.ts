@@ -1,4 +1,4 @@
-import { CDN_ORIGIN, MEDIA_PREFIX } from './cdn';
+import { CDN_ORIGIN, MEDIA_PREFIX, isCDNVideo } from './cdn';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import type { Root, RootContent } from 'mdast';
 
@@ -47,6 +47,42 @@ export function extractBodyImageSources(markdown: string): string[] {
   return urls;
 }
 
+export type ArticleHeading = { title: string; id: string; level: 2 | 3 };
+
+export function extractBodyVideos(markdown: string): { src: string; title: string }[] {
+  const { body } = parseArticleContent(markdown);
+  const defs = new Map<string, string>();
+  const videos: { src: string; title: string }[] = [];
+  const seen = new Set<string>();
+  const tree = fromMarkdown(body);
+  function collectDefs(node: Root | RootContent) {
+    if (node.type === 'definition') defs.set(node.identifier.toLowerCase(), node.url);
+    if ('children' in node) node.children.forEach(collectDefs);
+  }
+  function collectVideos(node: Root | RootContent) {
+    let url: string | undefined;
+    let alt = '';
+    if (node.type === 'image' && node.url) {
+      url = node.url;
+      alt = (node.alt || '').trim();
+    } else if (node.type === 'imageReference') {
+      url = defs.get(node.identifier.toLowerCase());
+      alt = (node.alt || '').trim();
+    }
+    if (url && isCDNVideo(url)) {
+      const cleanUrl = url.split('#')[0];
+      if (!seen.has(cleanUrl)) {
+        seen.add(cleanUrl);
+        videos.push({ src: cleanUrl, title: alt });
+      }
+    }
+    if ('children' in node) node.children.forEach(collectVideos);
+  }
+  collectDefs(tree);
+  collectVideos(tree);
+  return videos;
+}
+
 export function headingId(text: string) {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 }
@@ -75,13 +111,13 @@ export function parseArticleContent(original: string) {
   // Older articles start at level three; preserve nested headings in newer articles.
   if (!/^## /m.test(body)) body = body.replace(/^### /gm, "## ");
   const slugger = createHeadingSlugger();
-  const headings: { title: string; id: string }[] = [];
+  const headings: ArticleHeading[] = [];
   const tree = fromMarkdown(body);
   for (const node of tree.children) {
     if (node.type === 'heading' && (node.depth === 2 || node.depth === 3)) {
       const title = mdastText(node).trim();
       const id = slugger(title);
-      if (node.depth === 2 && title) headings.push({ title, id });
+      if (title) headings.push({ title, id, level: node.depth });
     }
   }
   const chineseCharacters = (body.match(/[\p{Script=Han}]/gu) ?? []).length;

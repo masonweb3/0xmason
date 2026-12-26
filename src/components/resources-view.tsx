@@ -40,14 +40,14 @@ export async function ResourcesCatalogView() {
     <main id="main-content" className="container library-page">
       <StructuredData value={breadcrumbs([{ name: "首页", path: "/" }, { name: "精选资源", path: "/resources" }])} />
       <StructuredData value={collectionPageSchema({
-        name: "精选资源",
+        name: RESOURCES_TITLE,
         description: RESOURCES_DESCRIPTION,
         path: "/resources",
         items: schemaItems,
       })} />
       <nav className="breadcrumb" aria-label="面包屑"><Link href="/">首页</Link><span aria-hidden="true">/</span><span>精选资源</span></nav>
       <div className="page-intro">
-        <h1>精选资源</h1>
+        <h1>{RESOURCES_TITLE}</h1>
         <p>按主题浏览分类专栏，或在下方索引中直达全部实测教程。</p>
       </div>
       <div className="category-index">

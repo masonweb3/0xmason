@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: "%s · Mason" },
   description: site.description,
-  applicationName: site.name,
+  applicationName: site.siteName,
   creator: site.name,
   referrer: "strict-origin-when-cross-origin",
   formatDetection: { telephone: false },

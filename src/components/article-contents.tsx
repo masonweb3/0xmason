@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 // Marks the section being read: the last heading that has scrolled past the sticky header.
-export function ArticleContents({ headings }: { headings: { id: string; title: string }[] }) {
+export function ArticleContents({ headings }: { headings: { id: string; title: string; level?: 2 | 3 }[] }) {
   const [active, setActive] = useState<string>();
   useEffect(() => {
     const targets = headings.map((heading) => document.getElementById(heading.id)).filter((element): element is HTMLElement => !!element);
@@ -23,7 +23,7 @@ export function ArticleContents({ headings }: { headings: { id: string; title: s
   return (
     <ol>
       {headings.map((heading, index) => (
-        <li key={`${heading.id}-${index}`}>
+        <li key={`${heading.id}-${index}`} className={heading.level === 3 ? "toc-sub" : undefined}>
           <a href={`#${heading.id}`} aria-current={active === heading.id ? "location" : undefined}>{heading.title}</a>
         </li>
       ))}

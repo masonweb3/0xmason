@@ -8,7 +8,7 @@ import { PostCard } from './cards';
 import { CopyCode } from './copy-code';
 import { StructuredData } from './structured-data';
 import { parseArticleContent } from '@/lib/article-content';
-import { resourceHref, type Category, type Resource, type ResourceSummary } from '@/lib/resources';
+import { resolveArticleVideos, resourceHref, type Category, type Resource, type ResourceSummary } from '@/lib/resources';
 import { absoluteUrl, author, breadcrumbs, site } from '@/lib/site';
 import { assetUrl } from '@/lib/cdn';
 import { offers } from '@/lib/offers';
@@ -27,11 +27,31 @@ export function ArticleView({ article, category, related = [], categoryTitles, c
     '@type': 'ImageObject',
     url: img.src,
     ...(img.width && img.height ? { width: img.width, height: img.height } : {}),
+    creator: { '@id': `${site.url}/#person` },
+    creditText: 'Mason (0xmason.com)',
+    copyrightNotice: '© Mason (0xmason.com)',
+    acquireLicensePage: `${site.url}/terms`,
   }));
+  const resolvedVideos = article.videos ?? (article.bodyFormat === 'markdown' ? resolveArticleVideos(article.markdown) : []);
+  const schemaVideos = resolvedVideos.map((video, index) => {
+    const videoTitle = video.title || `${article.seoTitle} 实测录屏 ${index + 1}`;
+    return {
+      '@type': 'VideoObject',
+      name: videoTitle,
+      description: `${article.title}：${videoTitle}`,
+      thumbnailUrl: [video.poster],
+      contentUrl: video.src,
+      uploadDate: publishedIso,
+      duration: video.durationIso,
+      width: video.width,
+      height: video.height,
+      inLanguage: 'zh-CN',
+    };
+  });
   return <main id="main-content" className="article-page">
     {preview ? <aside className="container preview-banner">文章预览 · 仅管理员可见 <Link href={`/admin/collections/articles/${article.id}`}>返回编辑</Link></aside> : <>
       <StructuredData value={breadcrumbs([{ name: '首页', path: '/' }, { name: '精选资源', path: '/resources' }, { name: category.title, path: directoryHref }, { name: article.title, path: resourceHref(article) }])} />
-      <StructuredData value={{ '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${absoluteUrl(resourceHref(article))}#article`, headline: article.title, description: article.seoDescription, inLanguage: 'zh-CN', isPartOf: { '@id': `${site.url}/#website` }, mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(resourceHref(article)) }, image: schemaImages, datePublished: publishedIso, dateModified: article.updatedAt, wordCount: content.wordCount, timeRequired: `PT${content.readingMinutes}M`, author, publisher: author, isAccessibleForFree: true, articleSection: category.title }} />
+      <StructuredData value={{ '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${absoluteUrl(resourceHref(article))}#article`, headline: article.title, description: article.seoDescription, inLanguage: 'zh-CN', isPartOf: { '@id': `${site.url}/#website` }, mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(resourceHref(article)) }, image: schemaImages, ...(schemaVideos.length ? { video: schemaVideos } : {}), datePublished: publishedIso, dateModified: article.updatedAt, wordCount: content.wordCount, timeRequired: `PT${content.readingMinutes}M`, author, publisher: { '@id': `${site.url}/#person` }, isAccessibleForFree: true, articleSection: category.title }} />
     </>}
     <div className="container">
       <div className="article-columns">
@@ -45,17 +65,17 @@ export function ArticleView({ article, category, related = [], categoryTitles, c
             <span>约 {content.readingMinutes} 分钟</span>
             <span>更新于 <time dateTime={article.updatedAt}>{updated}</time></span>
           </div>
-          {article.hasAffiliate && <p className="article-aff"><Info size={14} aria-hidden="true" />本文含推广链接和邀请码，通过它们开卡我可能获得奖励。</p>}
+          {article.hasAffiliate && <p className="article-aff" data-nosnippet><Info size={14} aria-hidden="true" />本文含推广链接和邀请码，通过它们开卡我可能获得奖励。</p>}
         </header>
       </div>
       {article.cover && <Image className="article-cover" src={article.cover.src} sources={article.cover.sources} width={article.cover.width} height={article.cover.height} alt={article.cover.alt === '封面图' ? article.title : article.cover.alt} preload sizes="(max-width: 767px) 90vw, 1200px" />}
       <div className="article-columns article-layout">
-        {!!headings.length && <nav className="article-sidebar" aria-label="本篇文章目录"><p>目录</p><ArticleContents headings={headings} /><a className="toc-back" href="#main-content">回到顶部</a></nav>}
+        {!!headings.length && <nav className="article-sidebar" aria-label="本篇文章目录" data-nosnippet><p>目录</p><ArticleContents headings={headings} /><a className="toc-back" href="#main-content">回到顶部</a></nav>}
         <div className="article-reading">
-          {!!headings.length && <details className="article-toc"><summary>文章目录<span>{headings.length} 个章节</span></summary><nav aria-label="本篇文章目录"><ArticleContents headings={headings} /></nav></details>}
+          {!!headings.length && <details className="article-toc" data-nosnippet><summary>文章目录<span>{headings.filter((h) => h.level !== 3).length || headings.length} 个章节</span></summary><nav aria-label="移动端文章章节目录"><ol>{headings.map((heading, index) => <li key={`${heading.id}-${index}`} className={heading.level === 3 ? 'toc-sub' : undefined}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ol></nav></details>}
           <article className="article-body article-prose">{article.bodyFormat === 'markdown' ? <ArticleMarkdown content={content.body} images={article.images} affiliateUrls={article.affiliateLinks.map((link) => link.url)} canonicalPathsBySlug={canonicalPathsBySlug} /> : article.body ? <ArticleRichText body={article.body} /> : null}</article>
         </div>
-        {!!article.affiliateLinks.length && <aside className="article-offer" aria-label="推荐入口">
+        {!!article.affiliateLinks.length && <aside className="article-offer" aria-label="推荐入口" data-nosnippet>
           {offer && (
             <div className="article-offer-figure">
               <div className="article-offer-head">

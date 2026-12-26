@@ -7,6 +7,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { author, collectionPageSchema, indexNowKey, isIndexingEnabled, pageMetadata, site, submitToIndexNow } from '../src/lib/site';
 import { informationPages } from '../src/lib/information';
 import { StructuredData } from '../src/components/structured-data';
+import { CDNImage } from '../src/components/cdn-image';
+import { informationMetadata } from '../src/components/information-view';
 
 test('Vercel excludes preview branches containing slashes while keeping main enabled', () => {
   const rules = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).git.deploymentEnabled as Record<string, boolean>;
@@ -112,6 +114,33 @@ test('author metadata aligns with /about and collection schema lists canonical i
   assert.equal(schema['@type'], 'CollectionPage');
   assert.equal(schema.mainEntity.numberOfItems, 1);
   assert.equal(schema.mainEntity.itemListElement[0].url, `${site.url}/resources/esim/saily`);
+  assert.equal(site.siteName, 'Mason 的实测笔记');
+  assert.equal(meta.openGraph?.siteName, 'Mason 的实测笔记');
+  assert.deepEqual(informationMetadata('about').title, { absolute: '关于 Mason：海外银行、港美股与 eSIM 实测作者' });
+  assert.deepEqual(informationMetadata('contact').title, { absolute: '联系 Mason：开户教程勘误、合作与反馈' });
+  const imgHtml = renderToStaticMarkup(createElement(CDNImage, {
+    src: 'https://cdn.0xmason.com/media/example.webp',
+    sources: [
+      { src: 'https://cdn.0xmason.com/media/example-640w.webp', width: 640 },
+      { src: 'https://cdn.0xmason.com/media/example.webp', width: 1280 },
+    ],
+    alt: '实测截图',
+    width: 1280,
+    height: 720,
+    sizes: '(max-width: 767px) 90vw, 680px',
+  }));
+  assert.match(imgHtml, /<picture><img [^>]*srcSet="https:\/\/cdn\.0xmason\.com\/media\/example-640w\.webp 640w, https:\/\/cdn\.0xmason\.com\/media\/example\.webp 1280w"/i);
+  assert.doesNotMatch(imgHtml, /<source /i);
+
+  const singleImgHtml = renderToStaticMarkup(createElement(CDNImage, {
+    src: 'https://cdn.0xmason.com/media/single.webp',
+    sources: [],
+    alt: '单图',
+    width: 48,
+    height: 48,
+    sizes: '48px',
+  }));
+  assert.doesNotMatch(singleImgHtml, /sizes=/i);
 });
 
 test('edge cache headers apply to static-path DB routes only in indexed production', async () => {

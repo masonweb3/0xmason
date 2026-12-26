@@ -25,17 +25,58 @@ export function isCDNVideo(url: string): boolean {
   return isCDNImage(url) && new URL(url).pathname.endsWith('.mp4');
 }
 
-const VIDEO_DIMENSIONS: Record<string, { width: number; height: number }> = {
-  '/video/2026-10-02_surge_home_auto_suspend_v2.b220002d136afe97.mp4': { width: 604, height: 410 },
-  '/video/2026-09-26_tello_esim_stash_off_v2.1cbeb8a24d67662c.mp4': { width: 940, height: 700 },
-  '/video/2026-09-24_opus55_vs_astra_r3_left-claude_right-codex_labeled.b516b39d3b12b759.mp4': { width: 1920, height: 720 },
-  '/video/2026-09-24_opus55_vs_astra_r3_claude_sound_labeled.2d3b94b8fa24cd49.mp4': { width: 1440, height: 960 },
-  '/video/2026-09-24_opus55_vs_astra_r3_codex_sound_labeled.81efee89b65afbc6.mp4': { width: 1440, height: 960 },
+export type VideoMeta = {
+  width: number;
+  height: number;
+  durationSeconds: number;
+  durationIso: string;
+  poster: string;
 };
 
-export function videoMetadata(url: string): { width?: number; height?: number } {
+const VIDEO_SPECS: Record<string, Omit<VideoMeta, 'poster'> & { posterAsset: string }> = {
+  '/video/2026-10-02_surge_home_auto_suspend_v2.b220002d136afe97.mp4': {
+    width: 604,
+    height: 410,
+    durationSeconds: 10,
+    durationIso: 'PT10S',
+    posterAsset: 'images/videos/surge-home-auto-suspend.png',
+  },
+  '/video/2026-09-26_tello_esim_stash_off_v2.1cbeb8a24d67662c.mp4': {
+    width: 940,
+    height: 700,
+    durationSeconds: 3,
+    durationIso: 'PT3S',
+    posterAsset: 'images/videos/tello-esim-stash-off.png',
+  },
+  '/video/2026-09-24_opus55_vs_astra_r3_left-claude_right-codex_labeled.b516b39d3b12b759.mp4': {
+    width: 1920,
+    height: 720,
+    durationSeconds: 93,
+    durationIso: 'PT1M33S',
+    posterAsset: 'images/videos/opus55-vs-astra-side-by-side.png',
+  },
+  '/video/2026-09-24_opus55_vs_astra_r3_claude_sound_labeled.2d3b94b8fa24cd49.mp4': {
+    width: 1440,
+    height: 960,
+    durationSeconds: 94,
+    durationIso: 'PT1M34S',
+    posterAsset: 'images/videos/opus55-vs-astra-claude.png',
+  },
+  '/video/2026-09-24_opus55_vs_astra_r3_codex_sound_labeled.81efee89b65afbc6.mp4': {
+    width: 1440,
+    height: 960,
+    durationSeconds: 94,
+    durationIso: 'PT1M34S',
+    posterAsset: 'images/videos/opus55-vs-astra-codex.png',
+  },
+};
+
+export function videoMetadata(url: string): Partial<VideoMeta> {
   try {
-    return VIDEO_DIMENSIONS[new URL(url).pathname] || {};
+    const spec = VIDEO_SPECS[new URL(url).pathname];
+    if (!spec) return {};
+    const { posterAsset, ...rest } = spec;
+    return { ...rest, poster: assetUrl(posterAsset) };
   } catch {
     return {};
   }

@@ -6,7 +6,8 @@ export const config = {
 };
 
 export async function proxy(request: NextRequest) {
-  const segments = request.nextUrl.pathname.split('/');
+  const normalized = request.nextUrl.pathname.replace(/\/+$/, '');
+  const segments = normalized.split('/');
   if (segments.length !== 4 || segments[1] !== 'resources') return NextResponse.next();
   const [, , category, slug] = segments;
   if (!category || !slug) return NextResponse.next();

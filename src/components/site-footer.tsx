@@ -7,7 +7,7 @@ export function SiteFooter() {
       <div className="container">
         <div className="footer-top">
           <Link href="/" className="wordmark" aria-label="Mason 首页">Mason<span className="brand-dot">.</span></Link>
-          <p className="affiliate-disclosure">部分链接含 aff，我可能获得佣金</p>
+          <p className="affiliate-disclosure" data-nosnippet>部分链接含 aff，我可能获得佣金</p>
         </div>
         <nav aria-label="站点栏目" className="footer-links footer-categories">
           <Link href="/resources">精选资源</Link>
@@ -23,14 +23,6 @@ export function SiteFooter() {
             <Link href="/privacy">隐私政策</Link>
             <Link href="/terms">使用说明</Link>
             <a href="/feed.xml">RSS</a>
-            <a
-              href="https://checkip.0xmason.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="CheckIP 网络检测（新标签页）"
-            >
-              CheckIP 网络检测
-            </a>
           </div>
           <span>© 2026 Mason</span>
         </div>

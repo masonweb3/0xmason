@@ -53,7 +53,7 @@ export async function HomeView() {
       <StructuredData value={{
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.name, alternateName: ["0xmason", "0xmason.com", "Mason 的实测笔记"], description: site.description, inLanguage: "zh-CN", publisher: { "@id": `${site.url}/#person` } },
+          { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.siteName, alternateName: ["Mason", "0xmason", "0xmason.com"], description: site.description, inLanguage: "zh-CN", publisher: { "@id": `${site.url}/#person` } },
           author,
         ],
       }} />
@@ -111,7 +111,7 @@ export async function HomeView() {
             <OfferCard offer={offer} href={href} cover={cover} key={offer.slug} />
           ))}
         </div>
-        <p className="disclosure">
+        <p className="disclosure" data-nosnippet>
           {hasOfferCodes ? '推广 · 通过邀请码开卡我可能获得奖励 · 门槛与规则以各机构官网为准' : '门槛与规则按 2026-12 实测核验，开户前请以各机构官网最新政策为准'}
         </p>
       </section>}
@@ -143,7 +143,7 @@ export async function HomeView() {
               </div>
               <div className="esim-code">
                 <CopyCode code={saily.code} label="Saily 优惠码" className="code-button-fill" />
-                <span className="disclosure">推广 · 用优惠码下单我可能获得奖励</span>
+                <span className="disclosure" data-nosnippet>推广 · 用优惠码下单我可能获得奖励</span>
               </div>
             </article>}
             {liveGuides.map(({ guide, href }) => (
@@ -226,7 +226,7 @@ export async function HomeView() {
             <span className="post-meta">AI 测评{review.recordedAt && ` · ${review.recordedAt}`}</span>
             <h3><Link className="review-title-link" href={resourceHref(review)}>{review.title}</Link></h3>
             <table className="review-table">
-              <thead><tr><td /><th scope="col">Opus 5.5</th><th scope="col">GPT-6 Astra</th></tr></thead>
+              <thead><tr><th scope="col">对比项</th><th scope="col">Opus 5.5</th><th scope="col">GPT-6 Astra</th></tr></thead>
               <tbody>
                 {reviewRows.map((row) => (
                   <tr key={row.label}>

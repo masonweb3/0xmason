@@ -87,7 +87,7 @@ export default async function Styleguide() {
           <div className="article-table-wrap"><table><thead><tr><th>项目</th><th>数字</th></tr></thead><tbody><tr><td>原始金额</td><td>982.14 比索</td></tr><tr><td>进卡实扣</td><td>$15.79</td></tr></tbody></table></div>
         </div>
         <table className="review-table sg-review">
-          <thead><tr><td /><th scope="col">Opus 5.5</th><th scope="col">GPT-6 Astra</th></tr></thead>
+          <thead><tr><th scope="col">对比项</th><th scope="col">Opus 5.5</th><th scope="col">GPT-6 Astra</th></tr></thead>
           <tbody><tr><th scope="row">三轮耗时</th><td>4 小时 12 分</td><td className="is-winner">1 小时 9 分</td></tr></tbody>
         </table>
       </section>

@@ -35,15 +35,22 @@ def read(url, method="GET", extra_headers=None):
 class Page(HTMLParser):
     def __init__(self, html):
         super().__init__(convert_charrefs=True)
-        self.meta, self.links, self.images, self.schemas, self.times = {}, [], [], [], []
+        self.meta, self.links, self.images, self.videos, self.nav_labels, self.schemas, self.times = {}, [], [], [], [], [], []
         self.canonicals, self.titles, self.headings, self.ids, self.icons = [], [], [], [], []
+        self.nosnippets = 0
         self.language, self.capture, self.text = "", "", ""
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if "data-nosnippet" in attrs:
+            self.nosnippets += 1
         if "id" in attrs:
             self.ids.append(attrs["id"])
+        if tag == "nav" and attrs.get("aria-label"):
+            self.nav_labels.append(attrs["aria-label"])
+        if tag == "video":
+            self.videos.append(attrs)
         if tag == "html":
             self.language = attrs.get("lang", "")
         if tag == "meta":
@@ -125,7 +132,11 @@ def main():
 
     status, headers, xml = read(base + "/sitemap.xml")
     require(status == 200 and "xml" in headers.get("content-type", ""), "Sitemap status and XML content type")
-    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "image": "http://www.google.com/schemas/sitemap-image/1.1"}
+    ns = {
+        "s": "http://www.sitemaps.org/schemas/sitemap/0.9",
+        "image": "http://www.google.com/schemas/sitemap-image/1.1",
+        "video": "http://www.google.com/schemas/sitemap-video/1.1",
+    }
     root = ET.fromstring(xml)
     require(root.tag == f"{{{ns['s']}}}urlset", "Sitemap namespace")
     entries = root.findall("s:url", ns)
@@ -142,6 +153,8 @@ def main():
             require(datetime.fromisoformat(lastmod.replace("Z", "+00:00")) <= datetime.now(timezone.utc), f"Future lastmod: {path}")
         for image in entry.findall("image:image/image:loc", ns):
             assets.add(image.text)
+        for thumb in entry.findall("video:video/video:thumbnail_loc", ns):
+            assets.add(thumb.text)
 
     queue = ["/", "/resources"] + [urlsplit(url).path for url in sitemap]
     indexable = set()
@@ -160,6 +173,7 @@ def main():
         require(len(page.titles) == 1 and bool(page.titles[0]), f"{path}: unique, nonempty title")
         require(len(page.headings) == 1 and bool(page.headings[0]), f"{path}: one rendered H1")
         require(len(page.ids) == len(set(page.ids)), f"{path}: duplicate anchor IDs")
+        require(len(page.nav_labels) == len(set(page.nav_labels)), f"{path}: duplicate <nav aria-label> landmarks ({page.nav_labels})")
         require(len(page.canonicals) == 1 and clean(page.canonicals[0]) == clean(canonical_base + path), f"{path}: canonical target")
         try:
             page.one("description")
@@ -186,7 +200,11 @@ def main():
             failures.append(f"{path}: {error}")
         for image in page.images:
             require("alt" in image, f"{path}: image missing alt attribute")
+            require(not image.get("sizes") or bool(image.get("srcset")), f"{path}: img has sizes without srcset")
             assets.add(image.get("src", ""))
+        for video in page.videos:
+            require(bool(video.get("poster")), f"{path}: video missing poster thumbnail")
+            assets.add(video.get("poster", ""))
         assets.update(page.icons)
         for link in page.links:
             destination = urlsplit(urljoin(base + path, link["href"]))
@@ -219,10 +237,15 @@ def main():
             require(page.meta.get("article:modified_time") == [modified], f"{path}: article date agrees with OG")
             images = article.get("image")
             require(isinstance(images, list) and bool(images) and all(isinstance(img, dict) and img.get("@type") == "ImageObject" and bool(img.get("url")) for img in images), f"{path}: article ImageObject structured data")
+            if page.videos:
+                vobjs = article.get("video", [])
+                require(isinstance(vobjs, list) and len(vobjs) == len(page.videos) and all(v.get("@type") == "VideoObject" and bool(v.get("thumbnailUrl")) and bool(v.get("duration")) for v in vobjs), f"{path}: VideoObject structured data matches embedded videos")
             if not args.noindex and canonical_base + path in sitemap:
                 entry = sitemap[canonical_base + path]
                 require(entry.findtext("s:lastmod", namespaces=ns) == modified, f"{path}: lastmod agrees with article")
                 require(bool(entry.findall("image:image", ns)), f"{path}: sitemap article images")
+                if page.videos:
+                    require(len(entry.findall("video:video", ns)) == len(page.videos), f"{path}: sitemap video:video entries match embedded videos")
         checked.append({"path": path, "status": status, "title": page.titles[0] if page.titles else ""})
 
     titles = [page.titles[0] for page in pages.values() if page.titles]
@@ -273,9 +296,15 @@ def main():
                 st2, _, _ = read(base + target, extra_headers={"If-None-Match": etag})
                 require(st2 in (200, 304) and (st2 == 304 or target not in ("/about", "/sitemap.xml", "/feed.xml")), f"{target}: conditional ETag validation ({st2})")
                 warn(st2 == 304, f"{target}: conditional request returned {st2} instead of 304")
-        for source, target in (("/resources/ai-subscriptions", "/resources/u-cards"), ("/resources/ai-subscriptions/bybit-eu", "/resources/u-cards/bybit-eu")):
+        for source, target in (
+            ("/resources/ai-subscriptions", "/resources/u-cards"),
+            ("/resources/ai-subscriptions/bybit-eu", "/resources/u-cards/bybit-eu"),
+            ("/resources/ai-subscriptions/schwab-open", "/resources/brokers/schwab-open"),
+        ):
             status, headers, _ = read(base + source)
-            require(status in (301, 308) and urljoin(base, headers.get("location", "")) == base + target, f"Permanent legacy redirect: {source}")
+            require(status in (301, 308) and urljoin(base, headers.get("location", "")) == base + target, f"Single-hop permanent legacy redirect: {source} -> {headers.get('location')}")
+        miss_status, _, miss_html = read(base + "/resources/ai-subscriptions/seo-missing-article")
+        require(miss_status == 404 and "noindex" in miss_html, f"/resources/ai-subscriptions/seo-missing-article: direct 404 without redirect-to-404, received {miss_status}")
         for origin in ("http://0xmason.com", "http://www.0xmason.com", "https://www.0xmason.com"):
             suffix = "/resources?seo-check=1"
             # Vercel upgrades HTTP on the same host before applying its www redirect.

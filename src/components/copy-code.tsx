@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Copy } from "@phosphor-icons/react/dist/csr/Copy";
 
 export function CopyCode({ code, label, className = "" }: { code: string; label: string; className?: string }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
@@ -15,7 +16,7 @@ export function CopyCode({ code, label, className = "" }: { code: string; label:
     setTimeout(() => setState("idle"), 1600);
   }
   return (
-    <button type="button" className={`code-button ${className}`} onClick={copy} aria-label={`复制 ${label} ${code}`}>
+    <button type="button" data-nosnippet className={`code-button ${className}`} onClick={copy} aria-label={`复制 ${label} ${code}`}>
       <span className="code-text">{code}</span>
       {state === "done" ? <Check size={14} weight="bold" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
       <span className="sr-only" aria-live="polite">{state === "done" ? "已复制" : state === "failed" ? "复制失败，请手动选择邀请码" : ""}</span>
