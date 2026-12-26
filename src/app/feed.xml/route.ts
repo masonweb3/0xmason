@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { publicContentCache } from '@/cms/content-cache';
 import { getCategories, getResources, resourceHref } from '@/lib/resources';
 import { absoluteUrl, isIndexingEnabled, site } from '@/lib/site';
 
@@ -22,6 +23,7 @@ export async function GET(request: Request) {
   const headers: Record<string, string> = {
     'Content-Type': 'application/rss+xml; charset=utf-8',
     'Cache-Control': cacheControl,
+    ...(isIndexingEnabled() ? { 'Vercel-Cache-Tag': publicContentCache.tags[0] } : {}),
     ETag: etag,
     ...(lastModified ? { 'Last-Modified': lastModified } : {}),
   };

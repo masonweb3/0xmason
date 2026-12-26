@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { publicContentCache } from '@/cms/content-cache';
 import { getCategories, getResources, resourceHref } from '@/lib/resources';
 import { INFORMATION_UPDATED_AT, informationPages } from '@/lib/information';
 import { absoluteUrl, isIndexingEnabled } from '@/lib/site';
@@ -59,6 +60,7 @@ export async function GET(request: Request) {
   const headers: Record<string, string> = {
     'Content-Type': 'application/xml; charset=utf-8',
     'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=604800',
+    'Vercel-Cache-Tag': publicContentCache.tags[0],
     ETag: etag,
     ...(lastModified ? { 'Last-Modified': lastModified } : {}),
   };
