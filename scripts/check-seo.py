@@ -236,7 +236,7 @@ def main():
             require(bool(modified) and modified in page.times, f"{path}: visible article update date")
             require(page.meta.get("article:modified_time") == [modified], f"{path}: article date agrees with OG")
             images = article.get("image")
-            require(isinstance(images, list) and bool(images) and all(isinstance(img, dict) and img.get("@type") == "ImageObject" and bool(img.get("url")) for img in images), f"{path}: article ImageObject structured data")
+            require(isinstance(images, list) and bool(images) and all(isinstance(img, dict) and img.get("@type") == "ImageObject" and bool(img.get("url")) and bool(img.get("license")) and bool(img.get("acquireLicensePage")) for img in images), f"{path}: article ImageObject structured data")
             if page.videos:
                 vobjs = article.get("video", [])
                 require(isinstance(vobjs, list) and len(vobjs) == len(page.videos) and all(v.get("@type") == "VideoObject" and bool(v.get("thumbnailUrl")) and bool(v.get("duration")) for v in vobjs), f"{path}: VideoObject structured data matches embedded videos")
