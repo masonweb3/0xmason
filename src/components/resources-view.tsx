@@ -9,6 +9,11 @@ import { StructuredData } from "@/components/structured-data";
 const RESOURCES_TITLE = "海外银行、U 卡、港美股与 eSIM 实测目录";
 const RESOURCES_DESCRIPTION = "Mason 的海外银行开户、U 卡支付、港美股券商、全球账户出入金、CRS 税务、海外 eSIM 保号与网络工具实测全目录，收录全部实操教程。";
 
+function catalogAnchorTitle(article: ResourceSummary) {
+  const concise = (article.seoTitle || "").replace(/\s*·\s*Mason\s*$/u, "").trim();
+  return concise || article.title;
+}
+
 export const resourcesMetadata: Metadata = pageMetadata({
   title: RESOURCES_TITLE,
   description: RESOURCES_DESCRIPTION,
@@ -28,7 +33,7 @@ export async function ResourcesCatalogView() {
     return items.length ? [{ category, items }] : [];
   });
   const schemaItems = articles.length
-    ? articles.map((article) => ({ name: article.title, path: resourceHref(article) }))
+    ? articles.map((article) => ({ name: catalogAnchorTitle(article), path: resourceHref(article) }))
     : categories.map((category) => ({ name: category.title, path: `/resources/${category.slug}` }));
 
   return (
@@ -50,7 +55,7 @@ export async function ResourcesCatalogView() {
           <Link href={`/resources/${category.slug}`} className="category-index-item" key={category.slug}>
             <CategoryArtwork category={category.slug} />
             <div className="category-index-copy">
-              <h2>{category.title}</h2>
+              <h2 id={`category-${category.slug}`}>{category.title}</h2>
               <p>{category.description}</p>
               <span className="directory-count">{categoryCount(articles, category.slug)}</span>
             </div>
@@ -80,14 +85,14 @@ export async function ResourcesCatalogView() {
                 <ul className="catalog-grid">
                   {items.map((article) => (
                     <li key={article.slug}>
-                      <Link className="catalog-item" href={resourceHref(article)}>
-                        <span className="catalog-item-title">{article.title}</span>
+                      <a className="catalog-item" href={resourceHref(article)}>
+                        <span className="catalog-item-title">{catalogAnchorTitle(article)}</span>
                         {article.recordedAt && (
                           <time className="catalog-item-date" dateTime={article.recordedAt}>
                             {article.recordedAt}
                           </time>
                         )}
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>

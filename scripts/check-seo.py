@@ -260,11 +260,15 @@ def main():
                 if "/media/" in urlsplit(url).path:
                     warn("max-age=" in headers.get("cache-control", "").lower(), f"Media image missing Cache-Control: {url}")
         sample_cat = next((p for p in sorted(pages) if p.count("/") == 2 and p.startswith("/resources/")), None)
-        etag_targets = ["/", "/resources", "/about", "/sitemap.xml", "/feed.xml"] + ([sample_cat] if sample_cat else [])
+        sample_art = next((p for p in sorted(pages) if p.count("/") == 3 and p.startswith("/resources/")), None)
+        etag_targets = ["/", "/resources", "/about", "/sitemap.xml", "/feed.xml"] + ([sample_cat] if sample_cat else []) + ([sample_art] if sample_art else [])
         for target in etag_targets:
-            st1, h1, _ = read(base + target)
+            st1, h1, body1 = read(base + target)
             etag = h1.get("etag")
             require(st1 == 200 and bool(etag), f"{target}: emits ETag header")
+            if target == sample_art and pages.get(target) and any("article-cover" in img.get("class", "") for img in pages[target].images):
+                head_html = body1.split("</head>", 1)[0]
+                require('as="image"' in head_html and 'rel="preload"' in head_html, f"{target}: hoists LCP cover image preload into <head>")
             if etag:
                 st2, _, _ = read(base + target, extra_headers={"If-None-Match": etag})
                 require(st2 in (200, 304) and (st2 == 304 or target not in ("/about", "/sitemap.xml", "/feed.xml")), f"{target}: conditional ETag validation ({st2})")

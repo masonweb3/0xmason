@@ -6,7 +6,7 @@ import { StructuredData } from "@/components/structured-data";
 import { BrandIcon, OfferCard, PostCard } from "@/components/cards";
 import { getCategories, getHeroBrands, getResources, resourceHref } from "@/lib/resources";
 import { author, pageMetadata, site } from "@/lib/site";
-import { brandNames, esimGuides, esimWall, heroGroups, marquee, offers, saily } from "@/lib/offers";
+import { brandNames, esimGuides, esimWall, heroGroups, marquee, offers, pillarGroups, saily } from "@/lib/offers";
 
 export const homeMetadata = pageMetadata({ title: site.title, description: site.description, path: "/" });
 
@@ -40,6 +40,13 @@ export async function HomeView() {
   });
   const sailyArticle = bySlug.get(saily.slug);
   const sailyHref = sailyArticle ? resourceHref(sailyArticle) : undefined;
+  const livePillarGroups = pillarGroups.flatMap((group) => {
+    const items = group.items.flatMap((item) => {
+      const matched = bySlug.get(item.slug);
+      return matched ? [{ ...item, href: resourceHref(matched) }] : [];
+    });
+    return items.length ? [{ ...group, items }] : [];
+  });
 
   return (
     <main id="main-content" className="homepage">
@@ -154,6 +161,39 @@ export async function HomeView() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>}
+
+      {!!livePillarGroups.length && <section className="container home-section" id="pillars" aria-labelledby="pillars-heading">
+        <div className="section-head section-head-row">
+          <div>
+            <h2 id="pillars-heading">核心必读专题</h2>
+            <p>开户顺序、港美股券商、跨境支付与税务合规的体系化实测总纲。</p>
+          </div>
+          <Link className="text-link" href="/resources">完整实测目录</Link>
+        </div>
+        <div className="pillar-groups">
+          {livePillarGroups.map((group) => (
+            <div className="pillar-group" key={group.id}>
+              <div className="pillar-group-head">
+                <h3>{group.title}</h3>
+                <Link href={`/resources/${group.categorySlug}`}>专栏</Link>
+              </div>
+              <ul className="pillar-list">
+                {group.items.map((item) => (
+                  <li key={item.slug}>
+                    <Link className="pillar-item" href={item.href}>
+                      <span className="pillar-item-copy">
+                        <span className="pillar-item-title">{item.title}</span>
+                        <span className="pillar-item-note">{item.note}</span>
+                      </span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>}
 

@@ -38,6 +38,49 @@ export type EsimGuide = {
   brands: readonly string[];
 };
 
+export type PillarGroup = {
+  id: string;
+  title: string;
+  categorySlug: string;
+  items: readonly { slug: string; title: string; note: string }[];
+};
+
+export const pillarGroups: readonly PillarGroup[] = [
+  {
+    id: 'banking-routes',
+    title: '银行与开户总纲',
+    categorySlug: 'banks',
+    items: [
+      { slug: 'infra-order', title: '海外基建开户顺序总纲', note: '从零起步的证件、手机号与账户先后顺序' },
+      { slug: 'hk-banking-2027', title: '香港银行开户实测总攻略', note: '汇丰、恒生、众安与中银香港赴港开户流程' },
+      { slug: 'first-hk-card', title: '第一张港卡选哪家', note: '恒生零月费、汇丰管理费与众安返现对比' },
+      { slug: 'worldfirst', title: '万里汇 WorldFirst 个人户', note: '同名多币种收款与跨境结汇实测' },
+    ],
+  },
+  {
+    id: 'brokers-funding',
+    title: '港美股券商与入金',
+    categorySlug: 'brokers',
+    items: [
+      { slug: 'schwab-open', title: '嘉信理财国际版开户教程', note: '大陆身份证线上申请、零佣金与首笔入金' },
+      { slug: 'ibkr-funding', title: '盈透证券 IBKR 入金路线', note: '港卡、Wise 与多币种账户低损耗汇款实测' },
+      { slug: 'first-broker', title: '第一家港美股券商怎么选', note: '嘉信、盈透与持牌券商开户门槛和费率横评' },
+      { slug: 'qdii-vs-us-stocks', title: 'QDII 基金对比美股直投', note: '纳指长期定投溢价、管理费与成本差异测算' },
+    ],
+  },
+  {
+    id: 'payments-tax',
+    title: '跨境支付与税务合规',
+    categorySlug: 'tax-docs',
+    items: [
+      { slug: 'u-onoff-kit', title: '不走 C2C 的合规出入金全套', note: '多币种跳板账户搭配表与真实汇损记录' },
+      { slug: 'u-card-compare', title: '主流 U 卡开卡与实扣横评', note: '开卡门槛、外币损耗与海外订阅账单对比' },
+      { slug: 'alipayhk', title: 'AlipayHK 开通与绑卡教程', note: '内地实名认证、港卡充值与港区服务付款' },
+      { slug: 'crs-overseas-accounts-tax', title: 'CRS 与境外账户税务梳理', note: '信息交换规则、申报口径与合规资料准备' },
+    ],
+  },
+];
+
 export const offers: Offer[] = [
   {
     slug: 'wise',

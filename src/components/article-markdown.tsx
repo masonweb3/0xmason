@@ -1,11 +1,20 @@
+import { isValidElement, type ReactNode } from 'react';
 import { ArrowUpRight, XLogo } from '@phosphor-icons/react/dist/ssr';
 import { CDNImage as Image } from './cdn-image';
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from 'remark-gfm';
-import { headingId } from "@/lib/article-content";
+import { createHeadingSlugger } from "@/lib/article-content";
 import { canonicalExternalHref, externalLinkRel, internalArticleHref, isPlaceholderOrCredentialHref, parseXStatusUrl, type XStatusLink } from '@/lib/article-links';
-import { isCDNVideo } from '@/lib/cdn';
+import { isCDNVideo, videoMetadata } from '@/lib/cdn';
 import type { ArticleImage } from "@/lib/resources";
+
+function reactNodeText(node: ReactNode): string {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(reactNodeText).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) return reactNodeText(node.props.children);
+  return '';
+}
 
 type HastNode = {
   type: string;
@@ -81,9 +90,13 @@ function XPostCard({ post }: { post: XStatusLink }) {
 }
 
 export function ArticleMarkdown({ content, images, affiliateUrls = [], canonicalPathsBySlug }: { content: string; images: Record<string, ArticleImage>; affiliateUrls?: string[]; canonicalPathsBySlug?: Record<string, string> }) {
+const slugger = createHeadingSlugger();
 const components: Components = {
   h2({ children }) {
-    return <h2 id={headingId(String(children))}>{children}</h2>;
+    return <h2 id={slugger(reactNodeText(children))}>{children}</h2>;
+  },
+  h3({ children }) {
+    return <h3 id={slugger(reactNodeText(children))}>{children}</h3>;
   },
   p({ node, children }) {
     const xPosts = standaloneXStatusLinks(node as HastNode | undefined, affiliateUrls);
@@ -107,12 +120,24 @@ const components: Components = {
   },
   img({ src, alt }) {
     // `![说明](https://cdn.0xmason.com/….mp4)` embeds a video; #t=0.1 gives iOS a first frame.
-    if (typeof src === "string" && isCDNVideo(src)) return (
-      <figure className="article-figure">
-        <video src={`${src}#t=0.1`} controls playsInline preload="none" aria-label={alt} />
-        <figcaption>{alt}</figcaption>
-      </figure>
-    );
+    if (typeof src === "string" && isCDNVideo(src)) {
+      const dims = videoMetadata(src);
+      return (
+        <figure className="article-figure">
+          <video
+            src={`${src}#t=0.1`}
+            width={dims.width}
+            height={dims.height}
+            style={dims.width && dims.height ? { aspectRatio: `${dims.width} / ${dims.height}` } : undefined}
+            controls
+            playsInline
+            preload="none"
+            aria-label={alt}
+          />
+          <figcaption>{alt}</figcaption>
+        </figure>
+      );
+    }
     const image = typeof src === "string" ? images[src] : undefined;
     if (!image) return <span className="article-note">{alt || "图片"}（请先添加到媒体库）</span>;
     return (
