@@ -30,6 +30,7 @@ export function ArticleView({ article, category, related = [], categoryTitles, c
     creator: { '@id': `${site.url}/#person` },
     creditText: 'Mason (0xmason.com)',
     copyrightNotice: '© Mason (0xmason.com)',
+    license: `${site.url}/terms`,
     acquireLicensePage: `${site.url}/terms`,
   }));
   const resolvedVideos = article.videos ?? (article.bodyFormat === 'markdown' ? resolveArticleVideos(article.markdown) : []);
