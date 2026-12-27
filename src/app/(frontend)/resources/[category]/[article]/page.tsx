@@ -9,7 +9,7 @@ type PageParams = { category: string; article: string };
 
 // On-demand ISR keeps next build free of database queries while emitting deterministic ETags,
 // 304 Not Modified responses, query-param cache sharing, and <head> LCP image preloads across all articles.
-// Historical moved-category URLs redirect at the CDN edge in next.config.ts; runtime CMS category edits redirect via src/proxy.ts.
+// Moved-category 308 redirects stay at the CDN edge in next.config.ts so canonical hits never invoke a serverless proxy.
 export const revalidate = 3600;
 
 export function generateStaticParams(): PageParams[] {

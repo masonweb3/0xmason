@@ -103,8 +103,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    // Route `/resources` to an on-demand ISR dynamic slot so `next build` never queries Postgres while `/resources` emits ETag and 304.
-    return [{ source: '/resources', destination: '/catalog/index' }];
+    // Route `/` and `/resources` to on-demand ISR dynamic slots so `next build` never queries Postgres,
+    // both hubs emit ETag/304, and unmatched random 404 paths stay on static edge `/_not-found` instead of a root catch-all.
+    return [
+      { source: '/', destination: '/catalog/home' },
+      { source: '/resources', destination: '/catalog/index' },
+    ];
   },
   async redirects() {
     const splitRedirects = Object.entries(LEGACY_SPLIT_DESTINATIONS).flatMap(([slug, targetCategory]) => [

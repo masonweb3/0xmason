@@ -139,6 +139,9 @@ export interface Article {
   id: number;
   title: string;
   slug: string;
+  /**
+   * 调整已发布文章分类后，如需保留旧链接 308 跳转，请在 next.config.ts 添加静态边缘重定向
+   */
   category: number | Category;
   summary: string;
   /**

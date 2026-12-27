@@ -92,12 +92,10 @@ try {
   await page(path, '', 404);
   assert.ok(!(await page('/feed.xml', '')).includes(slug));
   await api(`articles/${article.id}`, 'PATCH', { title: 'Cache republished title', category: destination.id, _status: 'published' });
-  const redirect = await fetch(`${base}${path}`, { redirect: 'manual', signal: AbortSignal.timeout(30_000) });
-  assert.equal(redirect.status, 308);
-  assert.equal(redirect.headers.get('location'), `/resources/esim/${slug}`);
+  await page(path, '', 404);
   const moved = `/resources/esim/${slug}`;
   await page(moved, 'Cache republished title');
-  console.log('PASS publication, private draft preview, unpublishing, republishing and category redirects');
+  console.log('PASS publication, private draft preview, unpublishing, republishing and category invalidation');
 
   await api(`media/${direct.id}`, 'PATCH', { width: 760 });
   assert.ok((await page(moved, '')).includes('width="760"'), 'Media edits refresh article image metadata');

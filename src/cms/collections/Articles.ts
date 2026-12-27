@@ -39,7 +39,7 @@ export const Articles: CollectionConfig = {
     { name: 'title', label: '标题', type: 'text', required: true },
     { type: 'row', fields: [
       { name: 'slug', label: '文章路径', type: 'text', required: true, unique: true, validate: validateSlug, admin: { width: '50%' } },
-      { name: 'category', label: '分类', type: 'relationship', relationTo: 'categories', required: true, admin: { width: '50%' } },
+      { name: 'category', label: '分类', type: 'relationship', relationTo: 'categories', required: true, admin: { width: '50%', description: '调整已发布文章分类后，如需保留旧链接 308 跳转，请在 next.config.ts 添加静态边缘重定向' } },
     ] },
     { name: 'summary', label: '摘要', type: 'textarea', required: true },
     { name: 'brands', label: '品牌', type: 'join', collection: 'brands', on: 'articles', defaultLimit: 20,

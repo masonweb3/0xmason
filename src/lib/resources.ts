@@ -62,27 +62,6 @@ export const getCategories = cache(unstable_cache(async (): Promise<Category[]> 
   return result.docs.map(({ slug, title, summary, description }) => ({ slug, title, summary, description }));
 }, ['0xmason-categories-v4'], publicContentCache));
 
-export async function getSlugCategoryMap(): Promise<Record<string, string>> {
-  const payload = await cms();
-  const result = await payload.find({
-    collection: 'articles',
-    select: { slug: true, category: true },
-    where: published,
-    draft: false,
-    depth: 1,
-    pagination: false,
-    overrideAccess: false,
-    joins: false,
-  });
-  const map: Record<string, string> = {};
-  for (const doc of result.docs) {
-    if (doc.slug && typeof doc.category === 'object' && doc.category?.slug) {
-      map[doc.slug] = doc.category.slug;
-    }
-  }
-  return map;
-}
-
 const getBrands = unstable_cache(async () => {
   const payload = await cms();
   return (await payload.find({ collection: 'brands', sort: '-createdAt', pagination: false, depth: 1, populate: { articles: { slug: true } }, overrideAccess: true })).docs;
