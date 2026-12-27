@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { matchesGlob } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { author, collectionPageSchema, indexNowKey, isIndexingEnabled, pageMetadata, site, submitToIndexNow } from '../src/lib/site';
+import { author, breadcrumbs, collectionPageSchema, indexNowKey, isIndexingEnabled, pageMetadata, pingGoogleWebSub, schemaGraph, site, submitToIndexNow, webSubHubUrl, websiteNode } from '../src/lib/site';
 import { informationPages } from '../src/lib/information';
 import { StructuredData } from '../src/components/structured-data';
 import { CDNImage } from '../src/components/cdn-image';
@@ -118,6 +118,17 @@ test('author metadata aligns with /about and collection schema lists canonical i
   assert.equal(meta.openGraph?.siteName, 'Mason 的实测笔记');
   assert.deepEqual(informationMetadata('about').title, { absolute: '关于 Mason：海外银行、港美股与 eSIM 实测作者' });
   assert.deepEqual(informationMetadata('contact').title, { absolute: '联系 Mason：开户教程勘误、合作与反馈' });
+  assert.deepEqual(informationMetadata('privacy').title, { absolute: '隐私政策：访问日志、托管与数据说明 · Mason' });
+  assert.deepEqual(informationMetadata('terms').title, { absolute: '使用说明、风险免责与推荐披露 · Mason' });
+
+  const graph = schemaGraph(
+    websiteNode,
+    author,
+    breadcrumbs([{ name: '首页', path: '/' }, { name: '精选资源', path: '/resources' }, { name: 'eSIM 保号', path: '/resources/esim' }]),
+    schema,
+  );
+  assert.equal(graph['@context'], 'https://schema.org');
+  assert.equal(graph['@graph'].some((node) => '@context' in node), false);
   const imgHtml = renderToStaticMarkup(createElement(CDNImage, {
     src: 'https://cdn.0xmason.com/media/example.webp',
     sources: [
@@ -158,7 +169,17 @@ test('edge cache headers apply to static-path DB routes only in indexed producti
     const cachedSources = prodRules
       .filter((rule) => rule.headers.some(({ key }) => key === 'Vercel-CDN-Cache-Control'))
       .map((rule) => rule.source);
-    assert.deepEqual(cachedSources, ['/', '/resources', '/resources/:category', '/resources/:category/:article', '/sitemap.xml', '/feed.xml']);
+    assert.deepEqual(cachedSources, ['/', '/resources', '/about', '/contact', '/privacy', '/terms', '/resources/:category', '/resources/:category/:article', '/sitemap.xml', '/feed.xml']);
+
+    const prodRedirects = await config.redirects!();
+    assert.ok(prodRedirects.some((rule) => rule.destination === 'https://0xmason.com/:path*' && rule.permanent));
+    assert.ok(prodRedirects.some((rule) => rule.source === '/resources/global-accounts/schwab-open' && rule.destination === '/resources/brokers/schwab-open'));
+    assert.ok(prodRedirects.some((rule) => rule.source === '/resources/ai-subscriptions/schwab-open' && rule.destination === '/resources/brokers/schwab-open'));
+
+    process.env.VERCEL_ENV = 'preview';
+    process.env.SITE_INDEXING_ENABLED = 'true';
+    const previewRedirects = await config.redirects!();
+    assert.equal(previewRedirects.some((rule) => rule.destination === 'https://0xmason.com/:path*'), false);
     const edgeRule = prodRules.find((rule) => rule.source === '/resources/:category');
     assert.ok(edgeRule?.headers.some(({ key, value }) => key === 'Vercel-CDN-Cache-Control' && value.includes('stale-while-revalidate=604800')));
     assert.ok(edgeRule?.headers.some(({ key, value }) => key === 'Cache-Control' && value === 'public, max-age=0, must-revalidate'));
@@ -188,5 +209,26 @@ test('public frontend routes route internal links through SiteLink to suppress a
   for (const relativePath of frontendFiles) {
     const source = readFileSync(new URL(relativePath, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /from\s+['"]next\/link['"]/, `${relativePath} should use SiteLink`);
+  }
+});
+
+test('WebSub hub ping fires only from indexed production', async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const { fetch: realFetch } = globalThis;
+  const env = { VERCEL_ENV: process.env.VERCEL_ENV, SITE_INDEXING_ENABLED: process.env.SITE_INDEXING_ENABLED };
+  globalThis.fetch = async (url, init) => { calls.push({ url: String(url), init: init! }); return new Response(null, { status: 204 }); };
+  try {
+    process.env.VERCEL_ENV = 'preview';
+    process.env.SITE_INDEXING_ENABLED = 'true';
+    await pingGoogleWebSub();
+    assert.equal(calls.length, 0);
+    process.env.VERCEL_ENV = 'production';
+    await pingGoogleWebSub();
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, webSubHubUrl);
+    assert.equal(calls[0].init.body, 'hub.mode=publish&hub.url=https%3A%2F%2F0xmason.com%2Ffeed.xml');
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const [key, value] of Object.entries(env)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
   }
 });

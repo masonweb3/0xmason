@@ -5,7 +5,7 @@ import { getCategories, categoryCount, getCategory, getCategoryResources, resour
 import { CDNImage } from "@/components/cdn-image";
 import { CategoryArtwork } from "@/components/category-artwork";
 import { Link } from "@/components/site-link";
-import { breadcrumbs, collectionPageSchema, pageMetadata } from "@/lib/site";
+import { author, breadcrumbs, collectionPageSchema, pageMetadata, schemaGraph, websiteNode } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
 
 export async function categoryMetadata(category: string): Promise<Metadata> {
@@ -20,13 +20,17 @@ export async function CategoryDirectoryView({ slug }: { slug: string }) {
   const articles = await getCategoryResources(category.slug);
   return (
     <main id="main-content" className="container directory-page">
-      <StructuredData value={breadcrumbs([{ name: "首页", path: "/" }, { name: "精选资源", path: "/resources" }, { name: category.title, path: `/resources/${category.slug}` }])} />
-      <StructuredData value={collectionPageSchema({
-        name: category.title,
-        description: category.description,
-        path: `/resources/${category.slug}`,
-        items: articles.map((article) => ({ name: article.title, path: resourceHref(article) })),
-      })} />
+      <StructuredData value={schemaGraph(
+        websiteNode,
+        author,
+        breadcrumbs([{ name: "首页", path: "/" }, { name: "精选资源", path: "/resources" }, { name: category.title, path: `/resources/${category.slug}` }]),
+        collectionPageSchema({
+          name: category.title,
+          description: category.description,
+          path: `/resources/${category.slug}`,
+          items: articles.map((article) => ({ name: article.title, path: resourceHref(article) })),
+        }),
+      )} />
       <nav className="breadcrumb" aria-label="面包屑"><Link href="/">首页</Link><span aria-hidden="true">/</span><Link href="/resources">精选资源</Link><span aria-hidden="true">/</span><span>{category.title}</span></nav>
       <header className="directory-header">
         <div className="page-intro">

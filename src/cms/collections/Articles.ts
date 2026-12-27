@@ -1,6 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload';
 import { isAdmin, readPublished, validateSlug } from '../access';
-import { submitToIndexNow } from '../../lib/site';
+import { pingGoogleWebSub, submitToIndexNow } from '../../lib/site';
 import { refreshPublicContent } from '../content-cache';
 
 function hasContent(value: unknown): boolean {
@@ -30,7 +30,10 @@ export const Articles: CollectionConfig = {
   }], afterChange: [refreshPublicContent, async ({ doc, req }) => {
     if (doc._status !== 'published') return;
     const category = typeof doc.category === 'object' ? doc.category : await req.payload.findByID({ collection: 'categories', id: doc.category, depth: 0, req });
-    await submitToIndexNow([`/resources/${category.slug}/${doc.slug}`, `/resources/${category.slug}`, '/']);
+    await Promise.all([
+      submitToIndexNow([`/resources/${category.slug}/${doc.slug}`, `/resources/${category.slug}`, '/']),
+      pingGoogleWebSub(),
+    ]);
   }], afterDelete: [refreshPublicContent] },
   fields: [
     { name: 'title', label: '标题', type: 'text', required: true },

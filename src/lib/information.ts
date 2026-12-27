@@ -53,6 +53,7 @@ GitHub issue 是公开的。请不要在反馈中贴护照、完整卡号、验�
   },
   privacy: {
     title: '隐私政策',
+    seoTitle: '隐私政策：访问日志、托管与数据说明 · Mason',
     description: '0xmason.com 隐私政策：说明访问日志、Vercel 与 Cloudflare 托管节点、浏览器本地主题存储、推广链接归因机制，以及第三方外部服务与广告 Cookie 的隐私规则。',
     body: `本页说明由 Mason 维护的 0xmason.com 如何处理访问数据。CheckIP 的检测功能另适用其[隐私政策](https://checkip.0xmason.com/privacy)。
 
@@ -84,6 +85,7 @@ GitHub issue 是公开的。请不要在反馈中贴护照、完整卡号、验�
   },
   terms: {
     title: '使用说明与披露',
+    seoTitle: '使用说明、风险免责与推荐披露 · Mason',
     description: '0xmason.com 使用说明与风险披露：涵盖跨境银行开户、券商出入金与加密支付实测记录的时效边界、非投资与税务建议声明、推广返佣披露，以及原创图文与开源代码许可规则。',
     body: `0xmason.com 提供个人实践记录和工具入口。访问和使用第三方产品时，以对应服务商的当前条款与实际页面为准。
 

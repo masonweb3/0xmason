@@ -3,7 +3,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { getCategories, getResources, categoryCount, resourceHref, type CategorySlug, type ResourceSummary } from "@/lib/resources";
 import { CategoryArtwork } from "@/components/category-artwork";
 import { Link } from "@/components/site-link";
-import { breadcrumbs, collectionPageSchema, pageMetadata } from "@/lib/site";
+import { author, breadcrumbs, collectionPageSchema, pageMetadata, schemaGraph, websiteNode } from "@/lib/site";
 import { StructuredData } from "@/components/structured-data";
 
 const RESOURCES_TITLE = "海外银行、U 卡、港美股与 eSIM 实测目录";
@@ -38,13 +38,17 @@ export async function ResourcesCatalogView() {
 
   return (
     <main id="main-content" className="container library-page">
-      <StructuredData value={breadcrumbs([{ name: "首页", path: "/" }, { name: "精选资源", path: "/resources" }])} />
-      <StructuredData value={collectionPageSchema({
-        name: RESOURCES_TITLE,
-        description: RESOURCES_DESCRIPTION,
-        path: "/resources",
-        items: schemaItems,
-      })} />
+      <StructuredData value={schemaGraph(
+        websiteNode,
+        author,
+        breadcrumbs([{ name: "首页", path: "/" }, { name: "精选资源", path: "/resources" }]),
+        collectionPageSchema({
+          name: RESOURCES_TITLE,
+          description: RESOURCES_DESCRIPTION,
+          path: "/resources",
+          items: schemaItems,
+        }),
+      )} />
       <nav className="breadcrumb" aria-label="面包屑"><Link href="/">首页</Link><span aria-hidden="true">/</span><span>精选资源</span></nav>
       <div className="page-intro">
         <h1>{RESOURCES_TITLE}</h1>

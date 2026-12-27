@@ -40,7 +40,12 @@ test('related articles cluster by brand/topic and stay invariant to updatedAt or
     makeArticle('schwab-funding', 'global-accounts', '嘉信入金教程', 'Wise ACH 拉款与恒生美元入嘉信', '2026-10-25T00:00:00Z'),
     makeArticle('first-broker', 'global-accounts', '第一个美股账户开哪家：IBKR 与嘉信', '美股券商开户、入金和成本对比', '2026-11-03T00:00:00Z'),
     makeArticle('saily', 'esim', 'Saily 美国手机号实测', 'eSIM 选号、开通与接码保号', '2026-09-25T00:00:00Z'),
+    makeArticle('monzo', 'banks', '英国 Monzo 开户教程', '英国数字银行收卡激活与导账单', '2026-12-03T00:00:00Z'),
+    makeArticle('address-proof-2027', 'tax-docs', '2027 海外地址证明指南', 'TransferGo、LemFi 与 Monzo 免费账单过审对照', '2026-12-26T00:00:00Z'),
   ];
+
+  const proofRelated = selectRelatedArticles(articles[13], articles, 6).map((item) => item.slug);
+  assert.ok(proofRelated.includes('monzo'));
 
   const ifastRelated = selectRelatedArticles(articles[2], articles, 6).map((item) => item.slug);
   assert.ok(ifastRelated.includes('neverless-ifast'));

@@ -1,12 +1,33 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { site } from "@/lib/site";
 import { assetUrl } from '@/lib/cdn';
 import "./globals.css";
+
+// Load GeistMono without `<link rel="preload" as="font">` so its 71 KB variable WOFF2 never competes with the LCP cover image on mobile 4G.
+const GeistMono = localFont({
+  src: "../../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  preload: false,
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: [
+    "ui-monospace",
+    "SFMono-Regular",
+    "Roboto Mono",
+    "Menlo",
+    "Monaco",
+    "Liberation Mono",
+    "DejaVu Sans Mono",
+    "Courier New",
+    "monospace",
+  ],
+  weight: "100 900",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -21,6 +42,7 @@ export const metadata: Metadata = {
     icon: [
       { url: assetUrl('favicon.ico'), sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
       { url: assetUrl('icon.png'), sizes: '48x48', type: 'image/webp' },
+      { url: assetUrl('icons/icon-192.png'), sizes: '192x192', type: 'image/webp' },
     ],
     apple: [{ url: assetUrl('apple-icon.png'), sizes: '180x180', type: 'image/png' }],
   },

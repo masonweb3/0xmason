@@ -18,7 +18,7 @@ export type PublicAffiliate = Pick<AffiliateLink, 'id' | 'name' | 'url' | 'label
 export type Resource = {
   id: number; slug: string; category: CategorySlug; title: string; summary: string;
   seoTitle: string; seoDescription: string; status: 'ready'; recordedAt: string; publishedAt: string; updatedAt: string;
-  cover?: ArticleImage; shareImage: { src: string; width?: number; height?: number }; inlineImages?: string[]; videos?: ArticleVideo[]; bodyFormat: Article['bodyFormat']; markdown: string;
+  cover?: ArticleImage; shareImage: { src: string; width?: number; height?: number }; inlineImages?: string[]; videos?: ArticleVideo[]; brands?: string[]; bodyFormat: Article['bodyFormat']; markdown: string;
   body: Article['body']; images: Record<string, ArticleImage>; hasAffiliate: boolean; affiliateLinks: PublicAffiliate[];
 };
 export type ResourceSummary = Pick<Resource, 'id' | 'slug' | 'category' | 'title' | 'summary' | 'seoTitle' | 'seoDescription' | 'status' | 'recordedAt' | 'publishedAt' | 'updatedAt' | 'cover' | 'shareImage' | 'inlineImages' | 'videos'>;
@@ -60,7 +60,33 @@ export const getCategories = cache(unstable_cache(async (): Promise<Category[]> 
   const payload = await cms();
   const result = await payload.find({ collection: 'categories', sort: 'sortOrder', pagination: false, depth: 0, overrideAccess: false });
   return result.docs.map(({ slug, title, summary, description }) => ({ slug, title, summary, description }));
-}, ['0xmason-categories-v3'], publicContentCache));
+}, ['0xmason-categories-v4'], publicContentCache));
+
+export async function getSlugCategoryMap(): Promise<Record<string, string>> {
+  const payload = await cms();
+  const result = await payload.find({
+    collection: 'articles',
+    select: { slug: true, category: true },
+    where: published,
+    draft: false,
+    depth: 1,
+    pagination: false,
+    overrideAccess: false,
+    joins: false,
+  });
+  const map: Record<string, string> = {};
+  for (const doc of result.docs) {
+    if (doc.slug && typeof doc.category === 'object' && doc.category?.slug) {
+      map[doc.slug] = doc.category.slug;
+    }
+  }
+  return map;
+}
+
+const getBrands = unstable_cache(async () => {
+  const payload = await cms();
+  return (await payload.find({ collection: 'brands', sort: '-createdAt', pagination: false, depth: 1, populate: { articles: { slug: true } }, overrideAccess: true })).docs;
+}, ['0xmason-brands-v4'], publicContentCache);
 
 async function mapArticles(documents: Article[]): Promise<Resource[]> {
   if (!documents.length) return [];
@@ -73,7 +99,19 @@ async function mapArticles(documents: Article[]): Promise<Resource[]> {
   const ids = [...new Set(references.flatMap((reference) => reference.ids))];
   const filenames = [...new Set(references.flatMap((reference) => reference.filenames))];
   const mediaWhere: Where[] = [...(ids.length ? [{ id: { in: ids } }] : []), ...(filenames.length ? [{ filename: { in: filenames } }] : [])];
-  const media = mediaWhere.length ? (await payload.find({ collection: 'media', where: { or: mediaWhere }, pagination: false, depth: 0, overrideAccess: false })).docs : [];
+  const [media, allBrands] = await Promise.all([
+    mediaWhere.length ? payload.find({ collection: 'media', where: { or: mediaWhere }, pagination: false, depth: 0, overrideAccess: false }).then((res) => res.docs) : Promise.resolve([]),
+    getBrands().catch(() => []),
+  ]);
+  const brandsByArticleId = new Map<number, string[]>();
+  for (const brand of allBrands) {
+    for (const rel of brand.articles || []) {
+      const artId = typeof rel === 'number' ? rel : rel.id;
+      const list = brandsByArticleId.get(artId);
+      if (list) list.push(brand.name);
+      else brandsByArticleId.set(artId, [brand.name]);
+    }
+  }
   const imageMap: Record<string, ArticleImage> = {};
   const imagesByID = new Map<number, ArticleImage>();
   for (const item of media) {
@@ -87,8 +125,10 @@ async function mapArticles(documents: Article[]): Promise<Resource[]> {
     const savedImages = article.sourceImageMap && typeof article.sourceImageMap === 'object' && !Array.isArray(article.sourceImageMap) ? article.sourceImageMap as Record<string, ArticleImage> : {};
     const sourceImages = Object.fromEntries(Object.entries(savedImages).map(([name, image]) => [name, image?.mediaId ? imagesByID.get(image.mediaId) : image] as const).filter(([, image]) => image && isCDNImage(image.src))) as Record<string, ArticleImage>;
     const linkedIDs = article.affiliateLinks?.map((link) => typeof link === 'number' ? link : link.id) || [];
+    const articleBrands = brandsByArticleId.get(article.id);
     return [{
       ...summary,
+      ...(articleBrands?.length ? { brands: articleBrands } : {}),
       bodyFormat: article.bodyFormat, markdown: article.markdown || '', body: article.body,
       images: { ...imageMap, ...sourceImages }, hasAffiliate: Boolean(article.hasAffiliate || linkedIDs.length),
       affiliateLinks: linkedIDs.map((id) => linksByID.get(id)).filter((link) => link !== undefined).map(({ id, name, url, label, code, active, expiresAt }) => ({ id, name, url, label, code, active, expiresAt, available: Boolean(active && (!expiresAt || Date.parse(expiresAt) > Date.now())) })),
@@ -128,12 +168,8 @@ export const getResources = cache(unstable_cache(async (): Promise<ResourceSumma
     const videos = article.bodyFormat === 'markdown' ? resolveArticleVideos(article.markdown || '') : [];
     return resourceSummary(article, inlineImages, videos) || [];
   });
-}, ['0xmason-resource-summaries-v3'], publicContentCache));
+}, ['0xmason-resource-summaries-v4'], publicContentCache));
 
-const getBrands = unstable_cache(async () => {
-  const payload = await cms();
-  return (await payload.find({ collection: 'brands', sort: '-createdAt', pagination: false, depth: 1, populate: { articles: { slug: true } }, overrideAccess: true })).docs;
-}, ['0xmason-brands-v3'], publicContentCache);
 // Newest first. A failed query yields no brands so the homepage still renders between a deploy and its brands migration.
 export const getHeroBrands = cache(async (): Promise<HeroBrand[]> => {
   try {
@@ -156,17 +192,17 @@ export const getCategoryResources = cache(unstable_cache(async (category: Catego
     const summary = resourceSummary(article, undefined, videos);
     return summary ? [{ ...summary, readingMinutes: parseArticleContent(article.bodyFormat === 'markdown' ? article.markdown || '' : nodeText(article.body?.root || {})).readingMinutes }] : [];
   });
-}, ['0xmason-category-resources-v3'], publicContentCache));
+}, ['0xmason-category-resources-v4'], publicContentCache));
 
 const getPublishedResource = unstable_cache(async (slug: string) => {
   const payload = await cms();
   const result = await payload.find({ collection: 'articles', where: { and: [published, { slug: { equals: slug } }] }, draft: false, depth: 2, limit: 1, overrideAccess: false, joins: false });
   return (await mapArticles(result.docs))[0] || null;
-}, ['0xmason-resource-v3'], publicContentCache);
+}, ['0xmason-resource-v4'], publicContentCache);
 
-export const getResource = cache(async (category: string, slug: string) => {
+export const getResourceBySlug = cache(async (slug: string) => {
   const resource = await getPublishedResource(slug);
-  if (resource?.category !== category) return;
+  if (!resource) return undefined;
   const now = Date.now();
   const soonestRemainingMs = resource.affiliateLinks.reduce<number | undefined>((min, link) => {
     if (!link.active || !link.expiresAt) return min;
@@ -176,10 +212,15 @@ export const getResource = cache(async (category: string, slug: string) => {
   }, undefined);
   if (soonestRemainingMs !== undefined) {
     const ttlSeconds = Math.max(1, Math.ceil(soonestRemainingMs / 1000));
-    await unstable_cache(async () => null, ['0xmason-affiliate-ttl-v3', slug, String(ttlSeconds)], { revalidate: ttlSeconds, tags: publicContentCache.tags })();
+    await unstable_cache(async () => null, ['0xmason-affiliate-ttl-v4', slug, String(ttlSeconds)], { revalidate: ttlSeconds, tags: publicContentCache.tags })();
   }
   // Expiry follows the clock even while the article data is cached.
   return { ...resource, affiliateLinks: resource.affiliateLinks.map((link) => ({ ...link, available: Boolean(link.active && (!link.expiresAt || Date.parse(link.expiresAt) > now)) })) };
+});
+
+export const getResource = cache(async (category: string, slug: string) => {
+  const resource = await getResourceBySlug(slug);
+  return resource?.category === category ? resource : undefined;
 });
 export async function getPreviewResource(id: number, user: User) {
   const payload = await cms();
