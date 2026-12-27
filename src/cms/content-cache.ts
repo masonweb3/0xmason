@@ -5,20 +5,8 @@ export const publicContentCache = { tags: ['0xmason-public-content-v1'], revalid
 
 const expiryToken = randomBytes(32).toString('hex');
 const expiryTimers = new Map<number, ReturnType<typeof setTimeout>>();
-let slugCategoryMemo: { expiresAt: number; map: Record<string, string> } | undefined;
-
-export function readSlugCategoryMemo(): Record<string, string> | undefined {
-  if (slugCategoryMemo && Date.now() < slugCategoryMemo.expiresAt) return slugCategoryMemo.map;
-  slugCategoryMemo = undefined;
-  return undefined;
-}
-
-export function writeSlugCategoryMemo(map: Record<string, string>, ttlMs = 60_000) {
-  slugCategoryMemo = { expiresAt: Date.now() + ttlMs, map };
-}
 
 export function refreshPublicContent() {
-  slugCategoryMemo = undefined;
   // CLI migrations have no Next request; HTTP mutations flush tags after the transaction commits.
   if (process.env.NEXT_RUNTIME) revalidateTag(publicContentCache.tags[0], { expire: 0 });
 }
