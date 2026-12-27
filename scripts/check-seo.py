@@ -7,8 +7,10 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import ssl
 import sys
-from urllib.error import HTTPError
+import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 import xml.etree.ElementTree as ET
@@ -23,20 +25,29 @@ def read(url, method="GET", extra_headers=None):
     hdrs = {"User-Agent": "Googlebot/2.1 (+http://www.google.com/bot.html)"}
     if extra_headers:
         hdrs.update(extra_headers)
-    request = Request(url, method=method, headers=hdrs)
-    try:
-        response = build_opener(NoRedirect).open(request, timeout=45)
-    except HTTPError as error:
-        response = error
-    with response:
-        return response.status, {key.lower(): value for key, value in response.headers.items()}, response.read().decode("utf-8", errors="replace")
+    last_err = None
+    for attempt in range(3):
+        request = Request(url, method=method, headers=hdrs)
+        try:
+            response = build_opener(NoRedirect).open(request, timeout=45)
+            with response:
+                return response.status, {key.lower(): value for key, value in response.headers.items()}, response.read().decode("utf-8", errors="replace")
+        except HTTPError as error:
+            with error:
+                return error.status, {key.lower(): value for key, value in error.headers.items()}, error.read().decode("utf-8", errors="replace")
+        except (URLError, ssl.SSLError, TimeoutError, ConnectionError) as error:
+            last_err = error
+            if attempt == 2:
+                raise
+            time.sleep(0.6 * (attempt + 1))
+    raise last_err
 
 
 class Page(HTMLParser):
     def __init__(self, html):
         super().__init__(convert_charrefs=True)
         self.meta, self.links, self.images, self.videos, self.nav_labels, self.schemas, self.times = {}, [], [], [], [], [], []
-        self.canonicals, self.titles, self.headings, self.ids, self.icons = [], [], [], [], []
+        self.canonicals, self.titles, self.headings, self.ids, self.icons, self.font_preloads = [], [], [], [], [], []
         self.nosnippets = 0
         self.language, self.capture, self.text = "", "", ""
         self.feed(html)
@@ -61,6 +72,8 @@ class Page(HTMLParser):
                 self.canonicals.append(attrs.get("href", ""))
             if attrs.get("rel") in ("icon", "apple-touch-icon"):
                 self.icons.append(attrs.get("href", ""))
+            if attrs.get("rel") == "preload" and attrs.get("as") == "font":
+                self.font_preloads.append(attrs.get("href", ""))
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs)
         if tag == "img":
@@ -156,6 +169,18 @@ def main():
         for thumb in entry.findall("video:video/video:thumbnail_loc", ns):
             assets.add(thumb.text)
 
+    status, feed_headers, feed_xml = read(base + "/feed.xml")
+    require(status == 200 and "xml" in feed_headers.get("content-type", ""), "RSS feed status and XML content type")
+    feed_ns = {"atom": "http://www.w3.org/2005/Atom", "media": "http://search.yahoo.com/mrss/"}
+    feed_root = ET.fromstring(feed_xml)
+    require(feed_root.tag == "rss", "RSS feed root element")
+    hub_links = [
+        el.attrib.get("href")
+        for el in feed_root.findall("channel/atom:link", feed_ns)
+        if el.attrib.get("rel") == "hub"
+    ]
+    require("https://pubsubhubbub.appspot.com/" in hub_links, "RSS feed declares Google WebSub hub")
+
     queue = ["/", "/resources"] + [urlsplit(url).path for url in sitemap]
     indexable = set()
     while queue:
@@ -206,6 +231,26 @@ def main():
             require(bool(video.get("poster")), f"{path}: video missing poster thumbnail")
             assets.add(video.get("poster", ""))
         assets.update(page.icons)
+        require(all("geistmono" not in href.lower() for href in page.font_preloads), f"{path}: GeistMono must not block <head> font preloads")
+
+        def collect_jsonld_ids(obj, defined, referenced):
+            if isinstance(obj, dict):
+                node_id = obj.get("@id")
+                if node_id:
+                    if len(obj.keys()) > 2 or ("@type" in obj and set(obj.keys()) > {"@id", "@type"}):
+                        defined.add(node_id)
+                    else:
+                        referenced.add(node_id)
+                for val in obj.values():
+                    collect_jsonld_ids(val, defined, referenced)
+            elif isinstance(obj, list):
+                for item in obj:
+                    collect_jsonld_ids(item, defined, referenced)
+
+        defined_ids, referenced_ids = set(), set()
+        collect_jsonld_ids(page.schemas, defined_ids, referenced_ids)
+        dangling = sorted(referenced_ids - defined_ids)
+        require(not dangling, f"{path}: dangling JSON-LD @id references: {dangling}")
         for link in page.links:
             destination = urlsplit(urljoin(base + path, link["href"]))
             if destination.scheme not in ("http", "https") or destination.netloc != urlsplit(base).netloc:

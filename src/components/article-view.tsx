@@ -9,7 +9,7 @@ import { CopyCode } from './copy-code';
 import { StructuredData } from './structured-data';
 import { parseArticleContent } from '@/lib/article-content';
 import { resolveArticleVideos, resourceHref, type Category, type Resource, type ResourceSummary } from '@/lib/resources';
-import { absoluteUrl, author, breadcrumbs, site } from '@/lib/site';
+import { absoluteUrl, author, breadcrumbs, schemaGraph, site, websiteNode } from '@/lib/site';
 import { assetUrl } from '@/lib/cdn';
 import { offers } from '@/lib/offers';
 
@@ -22,17 +22,21 @@ export function ArticleView({ article, category, related = [], categoryTitles, c
   const dateFormatter = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
   const published = dateFormatter.format(new Date(publishedIso));
   const updated = dateFormatter.format(new Date(article.updatedAt));
+  const pageUrl = absoluteUrl(resourceHref(article));
+  const coverCaption = article.cover?.alt && article.cover.alt !== '封面图' ? article.cover.alt : article.title;
   const rawImages = [article.shareImage, ...(article.cover && article.cover.src !== article.shareImage.src ? [article.cover] : [])];
   const schemaImages = rawImages.map((img) => ({
     '@type': 'ImageObject',
     url: img.src,
     ...(img.width && img.height ? { width: img.width, height: img.height } : {}),
+    caption: coverCaption,
     creator: { '@id': `${site.url}/#person` },
     creditText: 'Mason (0xmason.com)',
     copyrightNotice: '© Mason (0xmason.com)',
     license: `${site.url}/terms`,
     acquireLicensePage: `${site.url}/terms`,
   }));
+  const keywords = [...new Set([category.title, ...(article.brands || [])])];
   const resolvedVideos = article.videos ?? (article.bodyFormat === 'markdown' ? resolveArticleVideos(article.markdown) : []);
   const schemaVideos = resolvedVideos.map((video, index) => {
     const videoTitle = video.title || `${article.seoTitle} 实测录屏 ${index + 1}`;
@@ -50,10 +54,46 @@ export function ArticleView({ article, category, related = [], categoryTitles, c
     };
   });
   return <main id="main-content" className="article-page">
-    {preview ? <aside className="container preview-banner">文章预览 · 仅管理员可见 <Link href={`/admin/collections/articles/${article.id}`}>返回编辑</Link></aside> : <>
-      <StructuredData value={breadcrumbs([{ name: '首页', path: '/' }, { name: '精选资源', path: '/resources' }, { name: category.title, path: directoryHref }, { name: article.title, path: resourceHref(article) }])} />
-      <StructuredData value={{ '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${absoluteUrl(resourceHref(article))}#article`, headline: article.title, description: article.seoDescription, inLanguage: 'zh-CN', isPartOf: { '@id': `${site.url}/#website` }, mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(resourceHref(article)) }, image: schemaImages, ...(schemaVideos.length ? { video: schemaVideos } : {}), datePublished: publishedIso, dateModified: article.updatedAt, wordCount: content.wordCount, timeRequired: `PT${content.readingMinutes}M`, author, publisher: { '@id': `${site.url}/#person` }, isAccessibleForFree: true, articleSection: category.title }} />
-    </>}
+    {preview ? <aside className="container preview-banner">文章预览 · 仅管理员可见 <Link href={`/admin/collections/articles/${article.id}`}>返回编辑</Link></aside> : (
+      <StructuredData value={schemaGraph(
+        websiteNode,
+        {
+          '@type': 'WebPage',
+          '@id': pageUrl,
+          url: pageUrl,
+          name: article.title,
+          description: article.seoDescription,
+          inLanguage: 'zh-CN',
+          isPartOf: { '@id': `${site.url}/#website` },
+          breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+          mainEntity: { '@id': `${pageUrl}#article` },
+          datePublished: publishedIso,
+          dateModified: article.updatedAt,
+        },
+        breadcrumbs([{ name: '首页', path: '/' }, { name: '精选资源', path: '/resources' }, { name: category.title, path: directoryHref }, { name: article.title, path: resourceHref(article) }]),
+        {
+          '@type': 'BlogPosting',
+          '@id': `${pageUrl}#article`,
+          url: pageUrl,
+          headline: article.title,
+          description: article.seoDescription,
+          inLanguage: 'zh-CN',
+          isPartOf: { '@id': `${site.url}/#website` },
+          mainEntityOfPage: { '@id': pageUrl },
+          image: schemaImages,
+          ...(schemaVideos.length ? { video: schemaVideos } : {}),
+          datePublished: publishedIso,
+          dateModified: article.updatedAt,
+          wordCount: content.wordCount,
+          timeRequired: `PT${content.readingMinutes}M`,
+          author,
+          publisher: { '@id': `${site.url}/#person` },
+          isAccessibleForFree: true,
+          articleSection: category.title,
+          ...(keywords.length ? { keywords } : {}),
+        },
+      )} />
+    )}
     <div className="container">
       <div className="article-columns">
         <header className="article-header">

@@ -44,6 +44,29 @@ export const author = {
   sameAs: [site.social, "https://github.com/masonweb3"],
 };
 
+// Shared WebSite node inlined into every page's @graph so `isPartOf: { "@id": ".../#website" }` never dangles.
+export const websiteNode = {
+  "@type": "WebSite",
+  "@id": `${site.url}/#website`,
+  url: `${site.url}/`,
+  name: site.siteName,
+  alternateName: ["Mason", "0xmason", "0xmason.com"],
+  description: site.description,
+  inLanguage: "zh-CN",
+  publisher: { "@id": `${site.url}/#person` },
+};
+
+export function schemaGraph(...nodes: Record<string, unknown>[]) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": nodes.map((node) => {
+      const copy = { ...node };
+      delete copy["@context"];
+      return copy;
+    }),
+  };
+}
+
 // Launch requires both the production environment and an explicit indexing opt-in.
 export function isIndexingEnabled(environment: Record<string, string | undefined> = process.env) {
   return environment.VERCEL_ENV === "production" && environment.SITE_INDEXING_ENABLED === "true";
@@ -55,6 +78,7 @@ export function absoluteUrl(path: string) {
 
 // Public by design: IndexNow verifies ownership through public/<key>.txt.
 export const indexNowKey = "0xmason-indexnow";
+export const webSubHubUrl = "https://pubsubhubbub.appspot.com/";
 
 // Bing, and the search products built on its index, learn about a published page now instead of on the next sitemap crawl.
 export async function submitToIndexNow(paths: string[]) {
@@ -69,6 +93,23 @@ export async function submitToIndexNow(paths: string[]) {
     if (!response.ok) console.error(`IndexNow returned ${response.status}`);
   } catch (error) {
     console.error("IndexNow submission failed", error);
+  }
+}
+
+// Google's official WebSub (PubSubHubbub) hub pushes RSS feed updates to Googlebot in real time.
+export async function pingGoogleWebSub(feedPath = "/feed.xml") {
+  if (!isIndexingEnabled()) return;
+  try {
+    const body = new URLSearchParams({ "hub.mode": "publish", "hub.url": absoluteUrl(feedPath) });
+    const response = await fetch(webSubHubUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) console.error(`WebSub hub returned ${response.status}`);
+  } catch (error) {
+    console.error("WebSub hub notification failed", error);
   }
 }
 
@@ -136,6 +177,7 @@ export function collectionPageSchema({ name, description, path, items }: {
     url,
     inLanguage: "zh-CN",
     isPartOf: { "@id": `${site.url}/#website` },
+    breadcrumb: { "@id": `${url}#breadcrumb` },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: items.length,

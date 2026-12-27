@@ -5,7 +5,7 @@ import { Link } from "@/components/site-link";
 import { StructuredData } from "@/components/structured-data";
 import { BrandIcon, OfferCard, PostCard } from "@/components/cards";
 import { getCategories, getHeroBrands, getResources, resourceHref } from "@/lib/resources";
-import { author, pageMetadata, site } from "@/lib/site";
+import { author, pageMetadata, schemaGraph, site, websiteNode } from "@/lib/site";
 import { brandNames, esimGuides, esimWall, heroGroups, marquee, offers, pillarGroups, saily } from "@/lib/offers";
 
 export const homeMetadata = pageMetadata({ title: site.title, description: site.description, path: "/" });
@@ -50,13 +50,7 @@ export async function HomeView() {
 
   return (
     <main id="main-content" className="homepage">
-      <StructuredData value={{
-        "@context": "https://schema.org",
-        "@graph": [
-          { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.siteName, alternateName: ["Mason", "0xmason", "0xmason.com"], description: site.description, inLanguage: "zh-CN", publisher: { "@id": `${site.url}/#person` } },
-          author,
-        ],
-      }} />
+      <StructuredData value={schemaGraph(websiteNode, author)} />
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="container hero-grid">

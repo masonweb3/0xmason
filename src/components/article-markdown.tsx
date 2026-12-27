@@ -136,7 +136,7 @@ const components: Components = {
             preload="none"
             aria-label={alt}
           />
-          <figcaption>{alt}</figcaption>
+          <figcaption data-nosnippet>{alt}</figcaption>
         </figure>
       );
     }
@@ -145,7 +145,7 @@ const components: Components = {
     return (
       <figure className={`article-figure${image.height > image.width ? " article-figure-portrait" : ""}`}>
         <Image src={image.src} sources={image.sources} alt={alt ?? "文章截图"} width={image.width} height={image.height} sizes={image.height > image.width ? '(max-width: 767px) 90vw, 440px' : '(max-width: 767px) 90vw, 680px'} />
-        <figcaption>{alt}</figcaption>
+        <figcaption data-nosnippet>{alt}</figcaption>
       </figure>
     );
   },
