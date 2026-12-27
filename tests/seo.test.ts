@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { matchesGlob } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -176,6 +176,12 @@ test('edge cache headers apply to static-path DB routes only in indexed producti
     assert.ok(prodRedirects.some((rule) => rule.source === '/resources/global-accounts/schwab-open' && rule.destination === '/resources/brokers/schwab-open'));
     assert.ok(prodRedirects.some((rule) => rule.source === '/resources/ai-subscriptions/schwab-open' && rule.destination === '/resources/brokers/schwab-open'));
 
+    const prodRewrites = await config.rewrites!();
+    assert.deepEqual(prodRewrites, [
+      { source: '/', destination: '/catalog/home' },
+      { source: '/resources', destination: '/catalog/index' },
+    ]);
+
     process.env.VERCEL_ENV = 'preview';
     process.env.SITE_INDEXING_ENABLED = 'true';
     const previewRedirects = await config.redirects!();
@@ -186,6 +192,12 @@ test('edge cache headers apply to static-path DB routes only in indexed producti
   } finally {
     for (const [key, value] of Object.entries(env)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
   }
+});
+
+test('public routes avoid Node.js proxy middleware and root catch-all 404 traps', () => {
+  assert.equal(existsSync(new URL('../src/proxy.ts', import.meta.url)), false, 'src/proxy.ts must not intercept cached article traffic');
+  assert.equal(existsSync(new URL('../src/middleware.ts', import.meta.url)), false, 'src/middleware.ts must not intercept cached public traffic');
+  assert.equal(existsSync(new URL('../src/app/(frontend)/[[...home]]/page.tsx', import.meta.url)), false, 'root catch-all must not swallow random 404s into serverless');
 });
 
 test('public frontend routes route internal links through SiteLink to suppress automatic viewport RSC prefetch storms', () => {
@@ -200,7 +212,6 @@ test('public frontend routes route internal links through SiteLink to suppress a
     '../src/components/resources-view.tsx',
     '../src/components/category-view.tsx',
     '../src/components/information-view.tsx',
-    '../src/app/(frontend)/[[...home]]/page.tsx',
     '../src/app/(frontend)/catalog/[slot]/page.tsx',
     '../src/app/(frontend)/resources/[category]/page.tsx',
     '../src/app/(frontend)/resources/[category]/[article]/page.tsx',
