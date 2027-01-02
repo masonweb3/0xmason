@@ -24,7 +24,7 @@ export function SiteFooter() {
             <Link href="/terms">使用说明</Link>
             <a href="/feed.xml">RSS</a>
           </div>
-          <span>© 2026 Mason</span>
+          <span>© 2026-2027 Mason</span>
         </div>
       </div>
     </footer>

@@ -1,7 +1,8 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 
-export const publicContentCache = { tags: ['0xmason-public-content-v1'], revalidate: 3600 };
+export const PUBLIC_CACHE_REVALIDATE_SECONDS = 604800;
+export const publicContentCache = { tags: ['0xmason-public-content-v1'], revalidate: PUBLIC_CACHE_REVALIDATE_SECONDS };
 
 const expiryToken = randomBytes(32).toString('hex');
 const expiryTimers = new Map<number, ReturnType<typeof setTimeout>>();
@@ -24,7 +25,8 @@ export function scheduleContentExpiry(id: number, expiresAt: string | null | und
   }
   if (!process.env.NEXT_RUNTIME || !expiresAt || !origin) return;
   const delay = Date.parse(expiresAt) - Date.now();
-  if (Number.isFinite(delay) && delay > 0 && delay <= publicContentCache.revalidate * 1000) {
+  const maxTimeoutMs = Math.min(publicContentCache.revalidate * 1000, 2_000_000_000);
+  if (Number.isFinite(delay) && delay > 0 && delay <= maxTimeoutMs) {
     const timer = setTimeout(() => {
       expiryTimers.delete(id);
       void fetch(`${origin}/api/cache-expiry`, {

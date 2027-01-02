@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { matchesGlob } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { PUBLIC_CACHE_REVALIDATE_SECONDS } from '../src/cms/content-cache';
 import { author, breadcrumbs, collectionPageSchema, indexNowKey, isIndexingEnabled, pageMetadata, pingGoogleWebSub, schemaGraph, site, submitToIndexNow, webSubHubUrl, websiteNode } from '../src/lib/site';
 import { informationPages } from '../src/lib/information';
 import { StructuredData } from '../src/components/structured-data';
@@ -186,8 +187,9 @@ test('edge cache headers apply to static-path DB routes only in indexed producti
     process.env.SITE_INDEXING_ENABLED = 'true';
     const previewRedirects = await config.redirects!();
     assert.equal(previewRedirects.some((rule) => rule.destination === 'https://0xmason.com/:path*'), false);
+    assert.equal(PUBLIC_CACHE_REVALIDATE_SECONDS, 604800);
     const edgeRule = prodRules.find((rule) => rule.source === '/resources/:category');
-    assert.ok(edgeRule?.headers.some(({ key, value }) => key === 'Vercel-CDN-Cache-Control' && value.includes('stale-while-revalidate=604800')));
+    assert.ok(edgeRule?.headers.some(({ key, value }) => key === 'Vercel-CDN-Cache-Control' && value.includes('s-maxage=604800') && value.includes('stale-while-revalidate=2592000')));
     assert.ok(edgeRule?.headers.some(({ key, value }) => key === 'Cache-Control' && value === 'public, max-age=0, must-revalidate'));
   } finally {
     for (const [key, value] of Object.entries(env)) if (value === undefined) delete process.env[key]; else process.env[key] = value;

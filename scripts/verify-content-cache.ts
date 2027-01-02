@@ -70,7 +70,7 @@ try {
     const etag = first.headers.get('etag');
     const cc = first.headers.get('cache-control') || '';
     assert.ok(etag, `${target} emits ETag for Vercel Edge 304 conditional requests`);
-    assert.ok(!cc.includes('no-store') && cc.includes('s-maxage=3600'), `${target} emits ISR s-maxage Cache-Control (${cc})`);
+    assert.ok(!cc.includes('no-store') && cc.includes('s-maxage=604800'), `${target} emits ISR s-maxage Cache-Control (${cc})`);
     await first.text();
     const second = await fetch(`${base}${target}`, { signal: AbortSignal.timeout(30_000) });
     assert.equal(second.headers.get('x-nextjs-cache'), 'HIT', `${target} serves from ISR cache`);

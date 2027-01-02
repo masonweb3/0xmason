@@ -5,7 +5,7 @@ import { ResourcesCatalogView, resourcesMetadata } from '@/components/resources-
 
 type Props = { params: Promise<{ slot: string }> };
 
-export const revalidate = 3600;
+export const revalidate = 604800;
 
 export function generateStaticParams() {
   return [];

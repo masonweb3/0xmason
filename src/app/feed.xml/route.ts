@@ -25,7 +25,7 @@ export async function GET(request: Request) {
   const lastBuildNode = lastModified ? `<lastBuildDate>${escapeXML(lastModified)}</lastBuildDate>` : '';
   const feed = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>${escapeXML(site.title)}</title><link>${site.url}</link><description>${escapeXML(site.description)}</description><language>zh-CN</language>${lastBuildNode}<atom:link href="${absoluteUrl('/feed.xml')}" rel="self" type="application/rss+xml"/><atom:link href="${escapeXML(webSubHubUrl)}" rel="hub"/>${items}</channel></rss>`;
   const etag = `"${createHash('sha256').update(feed).digest('hex').slice(0, 16)}"`;
-  const cacheControl = isIndexingEnabled() ? 'public, max-age=0, s-maxage=3600, stale-while-revalidate=604800' : 'no-store';
+  const cacheControl = isIndexingEnabled() ? 'public, max-age=0, s-maxage=604800, stale-while-revalidate=2592000' : 'no-store';
   const headers: Record<string, string> = {
     'Content-Type': 'application/rss+xml; charset=utf-8',
     'Cache-Control': cacheControl,

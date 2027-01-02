@@ -214,8 +214,10 @@ def main():
                 warn("no-store" not in cache_control or "s-maxage" in cdn_cache, f"{path}: public page disables edge caching ({cache_control})")
             if page.titles:
                 warn(len(page.titles[0]) <= 36, f"{path}: long SEO title ({len(page.titles[0])} chars)")
+                require("—" not in page.titles[0] and "–" not in page.titles[0], f"{path}: dash in SEO title ({page.titles[0]})")
             if page.meta.get("description"):
                 warn(len(page.meta["description"][0]) <= 120, f"{path}: long meta description ({len(page.meta['description'][0])} chars)")
+                require("—" not in page.meta["description"][0] and "–" not in page.meta["description"][0], f"{path}: dash in meta description")
             for key in ("og:title", "og:description", "og:image", "twitter:title", "twitter:description", "twitter:image"):
                 page.one(key)
             require(page.one("twitter:card") == "summary_large_image", f"{path}: social card")
@@ -289,8 +291,7 @@ def main():
                 entry = sitemap[canonical_base + path]
                 require(entry.findtext("s:lastmod", namespaces=ns) == modified, f"{path}: lastmod agrees with article")
                 require(bool(entry.findall("image:image", ns)), f"{path}: sitemap article images")
-                if page.videos:
-                    require(len(entry.findall("video:video", ns)) == len(page.videos), f"{path}: sitemap video:video entries match embedded videos")
+                require(not entry.findall("video:video", ns), f"{path}: supplementary article videos must not declare watch-page video:video in sitemap.xml")
         checked.append({"path": path, "status": status, "title": page.titles[0] if page.titles else ""})
 
     titles = [page.titles[0] for page in pages.values() if page.titles]
@@ -317,6 +318,8 @@ def main():
         if path.count("/") == 3 and path.startswith("/resources/"):
             in_deg = len(inbound_links.get(path, set()))
             warn(in_deg >= 2, f"{path}: low internal in-degree ({in_deg})")
+            if not args.noindex:
+                require("/" in inbound_links.get(path, set()), f"{path}: missing Click-Depth-1 link from homepage (/)")
     if not args.noindex:
         def asset_status(url):
             status, headers, _ = read(url, "HEAD")

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { brandIcon, cardImage, esimGuides, esimWall, marquee, offers, saily } from '../src/lib/offers';
+import { brandIcon, cardImage, esimGuides, esimWall, marquee, offers, pillarGroups, saily } from '../src/lib/offers';
 
 const BLOCKED_OFFER_SLUGS = new Set(['starryblu', 'bybit-eu', 'gate-card', 'mexc-card']);
 const BLOCKED_MARQUEE_NAMES = new Set(['Starryblu', 'Bybit EU', 'Gate', 'MEXC']);
@@ -34,4 +34,14 @@ test('eSIM quick-reference entries carry verified months, keep-alive facts and v
   for (const column of esimWall) {
     for (const brand of column) assert.doesNotThrow(() => brandIcon(brand));
   }
+  const pillarSlugs = pillarGroups.flatMap((g) => g.items.map((item) => item.slug));
+  assert.ok(pillarSlugs.includes('crs-2-accounts'));
+  assert.ok(pillarSlugs.includes('address-proof-2027'));
+  const allCopy = [
+    ...offers.flatMap((o) => [o.name, o.requirement, o.figure, o.figureNote, o.perk, o.statusBadge || '', o.statusNote || '']),
+    saily.title, saily.note, saily.keepAlive,
+    ...esimGuides.flatMap((g) => [g.title, g.note, g.keepAlive]),
+    ...pillarGroups.flatMap((g) => [g.title, ...g.items.flatMap((i) => [i.title, i.note])]),
+  ].join(' ');
+  assert.doesNotMatch(allCopy, /[—–]/, 'Homepage offers and pillar copy must not contain em/en-dashes');
 });
