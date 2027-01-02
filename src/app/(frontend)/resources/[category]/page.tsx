@@ -3,7 +3,7 @@ import { CategoryDirectoryView, categoryMetadata } from '@/components/category-v
 
 type Props = { params: Promise<{ category: string }> };
 
-export const revalidate = 3600;
+export const revalidate = 604800;
 
 // Empty params register on-demand ISR without querying Postgres during `next build`.
 export function generateStaticParams() {

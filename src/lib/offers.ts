@@ -79,7 +79,7 @@ export const pillarGroups: readonly PillarGroup[] = [
       { slug: 'u-onoff-kit', title: '不走 C2C 的合规出入金全套', note: '多币种跳板账户搭配表与真实汇损记录' },
       { slug: 'u-card-compare', title: '主流 U 卡开卡与实扣横评', note: '开卡门槛、外币损耗与海外订阅账单对比' },
       { slug: 'alipayhk', title: 'AlipayHK 开通与绑卡教程', note: '内地实名认证、港卡充值与港区服务付款' },
-      { slug: 'crs-overseas-accounts-tax', title: 'CRS 与境外账户税务梳理', note: '信息交换规则、申报口径与合规资料准备' },
+      { slug: 'crs-2-accounts', title: 'CRS 2.0 逐户报送与续签', note: '港卡、Wise 均额线、券商口径与 W-8BEN 续签' },
     ],
   },
 ];
@@ -138,7 +138,7 @@ export const offers: Offer[] = [
     verifiedAt: '2026-12',
     statusBadge: '返现已停 · 审核收紧',
     statusTone: 'warn',
-    statusNote: '1.5% 扫码返现已于 11-30 结束，审核约 1–4 周且拒审不可重申',
+    statusNote: '1.5% 扫码返现已于 11-30 结束，审核约 1 到 4 周且拒审不可重申',
   },
 ];
 
@@ -178,7 +178,7 @@ export const esimGuides: EsimGuide[] = [
     slug: 'tello',
     title: 'Tello 美国手机号',
     note: '跑 T-Mobile 网的美国实体号，Wi-Fi 通话收码与国内开漫游全流程。',
-    keepAlive: '保号：$5 / 30 天 · 欧洲免费漫游延至 2027-01',
+    keepAlive: '保号：$5 / 30 天 · 支持 Wi-Fi 通话免费收短信',
     verifiedAt: '2026-12',
     brands: ['tello'],
   },

@@ -4,7 +4,7 @@ import { CopyCode } from "@/components/copy-code";
 import { Link } from "@/components/site-link";
 import { StructuredData } from "@/components/structured-data";
 import { BrandIcon, OfferCard, PostCard } from "@/components/cards";
-import { getCategories, getHeroBrands, getResources, resourceHref } from "@/lib/resources";
+import { catalogAnchorTitle, getCategories, getHeroBrands, getResources, resourceHref, type CategorySlug, type ResourceSummary } from "@/lib/resources";
 import { author, pageMetadata, schemaGraph, site, websiteNode } from "@/lib/site";
 import { brandNames, esimGuides, esimWall, heroGroups, marquee, offers, pillarGroups, saily } from "@/lib/offers";
 
@@ -46,6 +46,16 @@ export async function HomeView() {
       return matched ? [{ ...item, href: resourceHref(matched) }] : [];
     });
     return items.length ? [{ ...group, items }] : [];
+  });
+  const byCategory = new Map<CategorySlug, ResourceSummary[]>();
+  for (const resource of resources) {
+    const bucket = byCategory.get(resource.category);
+    if (bucket) bucket.push(resource);
+    else byCategory.set(resource.category, [resource]);
+  }
+  const archiveGroups = liveCategories.flatMap((category) => {
+    const items = byCategory.get(category.slug) || [];
+    return items.length ? [{ category, items }] : [];
   });
 
   return (
@@ -106,7 +116,7 @@ export async function HomeView() {
           ))}
         </div>
         <p className="disclosure" data-nosnippet>
-          {hasOfferCodes ? '推广 · 通过邀请码开卡我可能获得奖励 · 门槛与规则以各机构官网为准' : '门槛与规则按 2026-12 实测核验，开户前请以各机构官网最新政策为准'}
+          {hasOfferCodes ? '推广 · 通过邀请码开卡我可能获得奖励 · 门槛与规则以各机构官网为准' : '门槛与规则按 2027-01 实测核验，开户前请以各机构官网最新政策为准'}
         </p>
       </section>}
 
@@ -234,6 +244,34 @@ export async function HomeView() {
             <Link className="text-link" href={resourceHref(review)}>读完整测评和两份订阅的付款方式</Link>
           </div>
         </article>
+      </section>}
+
+      {!!archiveGroups.length && <section className="container home-section home-archive" id="archive" aria-labelledby="archive-heading">
+        <div className="section-head">
+          <h2 id="archive-heading">全部实测归档</h2>
+          <p>按专栏收录全部 {resources.length} 篇开户、出入金与保号实测记录。</p>
+        </div>
+        <div className="archive-groups">
+          {archiveGroups.map(({ category, items }) => (
+            <section className="archive-group" key={category.slug} aria-labelledby={`archive-${category.slug}`}>
+              <div className="archive-group-head">
+                <h3 id={`archive-${category.slug}`}>
+                  <Link href={`/resources/${category.slug}`}>{category.title}</Link>
+                </h3>
+                <span>{items.length} 篇</span>
+              </div>
+              <ul className="archive-list">
+                {items.map((article) => (
+                  <li key={article.slug}>
+                    <Link className="archive-link" href={resourceHref(article)}>
+                      {catalogAnchorTitle(article)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </section>}
     </main>
   );

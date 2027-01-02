@@ -30,6 +30,8 @@ const ENTITY_PATTERNS: ReadonlyArray<{ key: string; weight: number; pattern: Reg
   { key: 'brand:transfergo', weight: 4, pattern: /\btransfergo\b/i },
   { key: 'brand:infini', weight: 4, pattern: /\binfini\b/i },
   { key: 'brand:cashi', weight: 4, pattern: /\bcashi\b/i },
+  { key: 'brand:paypal', weight: 4, pattern: /\bpaypal\b/i },
+  { key: 'brand:tng', weight: 4, pattern: /\btng\b|touch\s*'?n\s*go|马币/i },
   { key: 'brand:fsm', weight: 4, pattern: /\bfsm\b/i },
   { key: 'brand:fosun', weight: 4, pattern: /\bfosun\b|复星/i },
   { key: 'brand:bit', weight: 4, pattern: /\bbit\b\s*证券|\/bit\b/i },

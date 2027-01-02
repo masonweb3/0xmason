@@ -60,12 +60,12 @@ export const getCategories = cache(unstable_cache(async (): Promise<Category[]> 
   const payload = await cms();
   const result = await payload.find({ collection: 'categories', sort: 'sortOrder', pagination: false, depth: 0, overrideAccess: false });
   return result.docs.map(({ slug, title, summary, description }) => ({ slug, title, summary, description }));
-}, ['0xmason-categories-v4'], publicContentCache));
+}, ['0xmason-categories-v5'], publicContentCache));
 
 const getBrands = unstable_cache(async () => {
   const payload = await cms();
   return (await payload.find({ collection: 'brands', sort: '-createdAt', pagination: false, depth: 1, populate: { articles: { slug: true } }, overrideAccess: true })).docs;
-}, ['0xmason-brands-v4'], publicContentCache);
+}, ['0xmason-brands-v5'], publicContentCache);
 
 async function mapArticles(documents: Article[]): Promise<Resource[]> {
   if (!documents.length) return [];
@@ -147,7 +147,7 @@ export const getResources = cache(unstable_cache(async (): Promise<ResourceSumma
     const videos = article.bodyFormat === 'markdown' ? resolveArticleVideos(article.markdown || '') : [];
     return resourceSummary(article, inlineImages, videos) || [];
   });
-}, ['0xmason-resource-summaries-v4'], publicContentCache));
+}, ['0xmason-resource-summaries-v5'], publicContentCache));
 
 // Newest first. A failed query yields no brands so the homepage still renders between a deploy and its brands migration.
 export const getHeroBrands = cache(async (): Promise<HeroBrand[]> => {
@@ -171,13 +171,13 @@ export const getCategoryResources = cache(unstable_cache(async (category: Catego
     const summary = resourceSummary(article, undefined, videos);
     return summary ? [{ ...summary, readingMinutes: parseArticleContent(article.bodyFormat === 'markdown' ? article.markdown || '' : nodeText(article.body?.root || {})).readingMinutes }] : [];
   });
-}, ['0xmason-category-resources-v4'], publicContentCache));
+}, ['0xmason-category-resources-v5'], publicContentCache));
 
 const getPublishedResource = unstable_cache(async (slug: string) => {
   const payload = await cms();
   const result = await payload.find({ collection: 'articles', where: { and: [published, { slug: { equals: slug } }] }, draft: false, depth: 2, limit: 1, overrideAccess: false, joins: false });
   return (await mapArticles(result.docs))[0] || null;
-}, ['0xmason-resource-v4'], publicContentCache);
+}, ['0xmason-resource-v5'], publicContentCache);
 
 export const getResourceBySlug = cache(async (slug: string) => {
   const resource = await getPublishedResource(slug);
@@ -191,7 +191,7 @@ export const getResourceBySlug = cache(async (slug: string) => {
   }, undefined);
   if (soonestRemainingMs !== undefined) {
     const ttlSeconds = Math.max(1, Math.ceil(soonestRemainingMs / 1000));
-    await unstable_cache(async () => null, ['0xmason-affiliate-ttl-v4', slug, String(ttlSeconds)], { revalidate: ttlSeconds, tags: publicContentCache.tags })();
+    await unstable_cache(async () => null, ['0xmason-affiliate-ttl-v5', slug, String(ttlSeconds)], { revalidate: ttlSeconds, tags: publicContentCache.tags })();
   }
   // Expiry follows the clock even while the article data is cached.
   return { ...resource, affiliateLinks: resource.affiliateLinks.map((link) => ({ ...link, available: Boolean(link.active && (!link.expiresAt || Date.parse(link.expiresAt) > now)) })) };
@@ -207,6 +207,10 @@ export async function getPreviewResource(id: number, user: User) {
   return (await mapArticles(result.docs))[0];
 }
 export function resourceHref(resource: Pick<Resource, 'category' | 'slug'>) { return `/resources/${resource.category}/${resource.slug}`; }
+export function catalogAnchorTitle(article: Pick<ResourceSummary, 'title' | 'seoTitle'>) {
+  const concise = (article.seoTitle || '').replace(/\s*·\s*Mason\s*$/u, '').trim();
+  return concise || article.title;
+}
 export function categoryCount(articles: ResourceSummary[], category: CategorySlug) {
   const count = articles.filter((article) => article.category === category).length;
   return count ? `${count} 篇文章` : '文章准备中';

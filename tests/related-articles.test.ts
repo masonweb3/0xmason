@@ -42,10 +42,23 @@ test('related articles cluster by brand/topic and stay invariant to updatedAt or
     makeArticle('saily', 'esim', 'Saily 美国手机号实测', 'eSIM 选号、开通与接码保号', '2026-09-25T00:00:00Z'),
     makeArticle('monzo', 'banks', '英国 Monzo 开户教程', '英国数字银行收卡激活与导账单', '2026-12-03T00:00:00Z'),
     makeArticle('address-proof-2027', 'tax-docs', '2027 海外地址证明指南', 'TransferGo、LemFi 与 Monzo 免费账单过审对照', '2026-12-26T00:00:00Z'),
+    makeArticle('paypal-uk', 'global-accounts', '英区 PayPal 开户教程', '护照与英国手机号绑 iFAST 提现英镑与万事达卡', '2026-12-30T00:00:00Z'),
+    makeArticle('tng-buy-u', 'global-accounts', '马来西亚 TNG 开户与买 U 教程', '汇马币进 TNG 接 Cashi 不碰 C2C 换 USDT', '2026-12-30T00:00:00Z'),
+    makeArticle('maya-cashi-usdt', 'global-accounts', 'Maya 钱包接 Cashi 买 USDT', '不走 C2C 比索入金 Cashi 买 U 实测', '2026-11-25T00:00:00Z'),
+    makeArticle('crs-2-accounts', 'tax-docs', 'CRS 2.0 逐户报送对照', '港卡、Wise、英区 PayPal 与 IBKR W-8BEN 续签', '2027-01-01T00:00:00Z'),
   ];
 
   const proofRelated = selectRelatedArticles(articles[13], articles, 6).map((item) => item.slug);
   assert.ok(proofRelated.includes('monzo'));
+
+  const paypalRelated = selectRelatedArticles(articles[14], articles, 6).map((item) => item.slug);
+  assert.ok(paypalRelated.includes('ifast') || paypalRelated.includes('crs-2-accounts'));
+
+  const tngRelated = selectRelatedArticles(articles[15], articles, 6).map((item) => item.slug);
+  assert.ok(tngRelated.includes('maya-cashi-usdt'));
+
+  const crs2Related = selectRelatedArticles(articles[17], articles, 6).map((item) => item.slug);
+  assert.ok(crs2Related.includes('crs-faq') || crs2Related.includes('crs-overseas-accounts-tax'));
 
   const ifastRelated = selectRelatedArticles(articles[2], articles, 6).map((item) => item.slug);
   assert.ok(ifastRelated.includes('neverless-ifast'));

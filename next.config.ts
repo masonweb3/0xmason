@@ -89,8 +89,8 @@ const nextConfig: NextConfig = {
     const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
     const edgeCache = [
       { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
-      { key: 'CDN-Cache-Control', value: 'public, s-maxage=3600, stale-while-revalidate=604800' },
-      { key: 'Vercel-CDN-Cache-Control', value: 'public, s-maxage=3600, stale-while-revalidate=604800' },
+      { key: 'CDN-Cache-Control', value: 'public, s-maxage=604800, stale-while-revalidate=2592000' },
+      { key: 'Vercel-CDN-Cache-Control', value: 'public, s-maxage=604800, stale-while-revalidate=2592000' },
     ];
     return [
       ...(revision && /^[a-f0-9]{40}$/.test(revision) ? [{ source: '/:path*', headers: [{ key: 'X-Site-Revision', value: revision }] }] : []),

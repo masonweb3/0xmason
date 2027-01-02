@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { getCategories, getResources, categoryCount, resourceHref, type CategorySlug, type ResourceSummary } from "@/lib/resources";
+import { catalogAnchorTitle, getCategories, getResources, categoryCount, resourceHref, type CategorySlug, type ResourceSummary } from "@/lib/resources";
 import { CategoryArtwork } from "@/components/category-artwork";
 import { Link } from "@/components/site-link";
 import { author, breadcrumbs, collectionPageSchema, pageMetadata, schemaGraph, websiteNode } from "@/lib/site";
@@ -8,11 +8,6 @@ import { StructuredData } from "@/components/structured-data";
 
 const RESOURCES_TITLE = "海外银行、U 卡、港美股与 eSIM 实测目录";
 const RESOURCES_DESCRIPTION = "Mason 的海外银行开户、U 卡支付、港美股券商、全球账户出入金、CRS 税务、海外 eSIM 保号与网络工具实测全目录，收录全部实操教程。";
-
-function catalogAnchorTitle(article: ResourceSummary) {
-  const concise = (article.seoTitle || "").replace(/\s*·\s*Mason\s*$/u, "").trim();
-  return concise || article.title;
-}
 
 export const resourcesMetadata: Metadata = pageMetadata({
   title: RESOURCES_TITLE,
